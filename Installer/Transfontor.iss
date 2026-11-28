@@ -9,7 +9,7 @@
 ; 出力: installer\Output\Transfontor-Setup-<version>.exe
 
 #define MyAppName "Transfontor"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.1.0"
 #define MyAppPublisher "vor-ges"
 #define MyAppPublisher "Transfontor"
 #define MyAppExeName "Transfontor.exe"
