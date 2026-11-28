@@ -1,14 +1,14 @@
-﻿; Tramsfontor インストーラー (Inno Setup 6.3 以降)
+; Transfontor インストーラー (Inno Setup 6.3 以降)
 ;
 ; ビルド手順:
 ;   1. installer\build.ps1 を実行 (publish → コンパイルまで自動)
 ;   または手動で
-;   1. dotnet publish src\Tramsfontor\Tramsfontor.csproj -c Release -r win-x64 --self-contained true -o publish
-;   2. ISCC.exe installer\Tramsfontor.iss
+;   1. dotnet publish src\Transfontor\Transfontor.csproj -c Release -r win-x64 --self-contained true -o publish
+;   2. ISCC.exe installer\Transfontor.iss
 ;
-; 出力: installer\Output\Tramsfontor-Setup-<version>.exe
+; 出力: installer\Output\Transfontor-Setup-<version>.exe
 
-#define MyAppName "Tramsfontor"
+#define MyAppName "Transfontor"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "vor-ges"
 
@@ -24,7 +24,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=output
-OutputBaseFilename=Tramsfontor-Setup-{#MyAppVersion}
+OutputBaseFilename=Transfontor-Setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -39,9 +39,9 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [CustomMessages]
 japanese.StartupTask=Windows 起動時に自動的に実行する
-japanese.AskRemoveSettings=設定ファイル (%AppData%\Tramsfontor) も削除しますか？
+japanese.AskRemoveSettings=設定ファイル (%AppData%\Transfontor) も削除しますか？
 english.StartupTask=Run automatically when Windows starts
-english.AskRemoveSettings=Also remove the settings folder (%AppData%\Tramsfontor)?
+english.AskRemoveSettings=Also remove the settings folder (%AppData%\Transfontor)?
 
 [Tasks]
 Name: "startup"; Description: "{cm:StartupTask}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -85,6 +85,6 @@ begin
   if (CurUninstallStep = usPostUninstall) and (not UninstallSilent) then
   begin
     if MsgBox(CustomMessage('AskRemoveSettings'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      DelTree(ExpandConstant('{userappdata}\Tramsfontor'), True, True, True);
+      DelTree(ExpandConstant('{userappdata}\Transfontor'), True, True, True);
   end;
 end;

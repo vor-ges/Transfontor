@@ -1,6 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Tramsfontor.Tests/Tramsfontor.Tests.csproj" />
-    <Project Path="src/Tramsfontor/Tramsfontor.csproj" />
-  </Folder>
-</Solution>

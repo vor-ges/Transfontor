@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace Tramsfontor.Input;
+namespace Transfontor.Input;
 
 public sealed class MouseHook : IDisposable
 {

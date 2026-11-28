@@ -1,7 +1,7 @@
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-namespace Tramsfontor.Clipboard;
+namespace Transfontor.Clipboard;
 
 public sealed class ClipboardManager
 {

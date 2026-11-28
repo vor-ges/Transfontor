@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Tramsfontor.Core;
+namespace Transfontor.Core;
 
 public sealed class UnicodeConverter
 {

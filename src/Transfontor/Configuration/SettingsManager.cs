@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Tramsfontor.Configuration;
+namespace Transfontor.Configuration;
 
 public sealed class AppSettings
 {
@@ -11,7 +11,7 @@ public sealed class SettingsManager
 {
     private static readonly string FilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "Tramsfontor",
+        "Transfontor",
         "settings.json");
 
     public AppSettings Load()

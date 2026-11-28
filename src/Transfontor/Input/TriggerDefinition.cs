@@ -1,4 +1,4 @@
-namespace Tramsfontor.Input;
+namespace Transfontor.Input;
 
 [Flags]
 public enum Modifier

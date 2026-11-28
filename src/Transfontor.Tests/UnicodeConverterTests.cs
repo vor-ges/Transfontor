@@ -1,7 +1,7 @@
 using System.Globalization;
-using Tramsfontor.Core;
+using Transfontor.Core;
 
-namespace Tramsfontor.Tests;
+namespace Transfontor.Tests;
 
 public class UnicodeConverterTests
 {

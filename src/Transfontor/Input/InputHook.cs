@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace Tramsfontor.Input;
+namespace Transfontor.Input;
 
 /// <summary>
 /// マウス/キーボードの低レベルフックを、専用スレッド (独自のメッセージループ) で動かす。
@@ -120,7 +120,7 @@ public sealed class InputHook : IDisposable
             return;
         }
 
-        _thread = new Thread(Run) { IsBackground = true, Name = "Tramsfontor.InputHook" };
+        _thread = new Thread(Run) { IsBackground = true, Name = "Transfontor.InputHook" };
         _thread.Start();
         _ready.Wait();
         if (_startError is not null)

@@ -1,10 +1,10 @@
-namespace Tramsfontor.UI;
+namespace Transfontor.UI;
 
 public sealed class SettingsForm : Form
 {
     public SettingsForm()
     {
-        Text = "Tramsfontor 設定";
+        Text = "Transfontor 設定";
         Size = new Size(360, 180);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = Size;

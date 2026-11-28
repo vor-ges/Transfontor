@@ -1,4 +1,4 @@
-namespace Tramsfontor.Core;
+namespace Transfontor.Core;
 
 public sealed class FontManager
 {

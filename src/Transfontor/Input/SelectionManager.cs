@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Tramsfontor.Clipboard;
+using Transfontor.Clipboard;
 
-namespace Tramsfontor.Input;
+namespace Transfontor.Input;
 
 public sealed class SelectionManager
 {

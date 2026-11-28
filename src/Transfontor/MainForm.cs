@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
-using Tramsfontor.Clipboard;
-using Tramsfontor.Configuration;
-using Tramsfontor.Core;
-using Tramsfontor.Input;
+using Transfontor.Clipboard;
+using Transfontor.Configuration;
+using Transfontor.Core;
+using Transfontor.Input;
 
-namespace Tramsfontor;
+namespace Transfontor;
 
 public sealed class MainForm : Form
 {
@@ -53,14 +53,14 @@ public sealed class MainForm : Form
         _trayMenu.Items.Add(_triggerMenu);
         _trayMenu.Items.Add("設定", null, (_, _) => ShowSettings());
         _trayMenu.Items.Add("バージョン情報", null, (_, _) =>
-            MessageBox.Show("Tramsfontor 0.1.0", "バージョン情報"));
+            MessageBox.Show("Transfontor 0.1.0", "バージョン情報"));
         _trayMenu.Items.Add("-");
         _trayMenu.Items.Add("終了", null, (_, _) => Close());
 
         _trayIcon = new NotifyIcon
         {
             Icon = SystemIcons.Application,
-            Text = "Tramsfontor",
+            Text = "Transfontor",
             Visible = true,
             ContextMenuStrip = _trayMenu
         };
@@ -109,7 +109,7 @@ public sealed class MainForm : Form
         {
             _trayIcon.ShowBalloonTip(
                 4000,
-                "Tramsfontor",
+                "Transfontor",
                 $"タスクトレイに常駐しました。{_hook.Trigger.Label} または Ctrl + Alt + F でメニューを表示します。",
                 ToolTipIcon.Info);
         }
