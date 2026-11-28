@@ -1,22 +1,43 @@
-bin/
-obj/
-.vs/
-*.user
-*.suo
-# Inno Setup build output
-/Installer/output/
-
-# .NET build output
-/bin/
-/obj/
+# Build output
+[Bb]in/
+[Oo]bj/
 /publish/
+/Installer/Output/
 
-# Inno Setup backup files
+# Visual Studio / .NET
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test and coverage reports
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+
+# NuGet
+*.nupkg
+packages/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Inno Setup
 *.iss~
 
-# Windows Explorer metadata
+# Windows
 Thumbs.db
+ehthumbs.db
 Desktop.ini
+$RECYCLE.BIN/
 
-# macOS metadata
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
