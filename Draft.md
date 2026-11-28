@@ -1,4 +1,4 @@
-# Tramsfontor 仕様書
+# Transfontor 仕様書
 
 **Version:** 0.1.0  
 **Status:** Draft  
@@ -12,7 +12,7 @@
 
 ### 1.1 プロジェクトの目的
 
-Tramsfontorは、Windows上のテキスト入力欄で選択した文字列を、Unicodeの特殊な英数字に変換する常駐型デスクトップアプリケーションである。
+Transfontorは、Windows上のテキスト入力欄で選択した文字列を、Unicodeの特殊な英数字に変換する常駐型デスクトップアプリケーションである。
 
 ユーザーはテキストを選択し、Altキーを押しながら右クリックすることで変換メニューを呼び出せる。
 
@@ -57,7 +57,7 @@ Tramsfontorは、Windows上のテキスト入力欄で選択した文字列を�
 
 ### 3.3 フォント選択メニュー
 
-メニュー名は「Tramsfontor」とする。
+メニュー名は「Transfontor」とする。
 
 フォント名そのものを、それぞれのUnicodeスタイルで表示する。
 
@@ -142,7 +142,7 @@ UI Automationなど、別の取得方法も将来的な補助手段として検�
 
 ## 6. 常駐機能
 
-Tramsfontorはタスクトレイに常駐する。
+Transfontorはタスクトレイに常駐する。
 
 タスクトレイメニューには以下の機能を用意する。
 
@@ -167,9 +167,9 @@ Tramsfontorはタスクトレイに常駐する。
 ### 8.1 推奨ディレクトリ構成
 
 ```text
-Tramsfontor/
+Transfontor/
 ├── src/
-│   ├── Tramsfontor/
+│   ├── Transfontor/
 │   │   ├── Program.cs
 │   │   ├── Core/
 │   │   │   ├── UnicodeConverter.cs
@@ -187,7 +187,7 @@ Tramsfontor/
 │   │   │   └── TrayManager.cs
 │   │   └── Configuration/
 │   │       └── SettingsManager.cs
-│   └── Tramsfontor.Tests/
+│   └── Transfontor.Tests/
 │       ├── UnicodeConverterTests.cs
 │       └── FontManagerTests.cs
 ├── Data/
