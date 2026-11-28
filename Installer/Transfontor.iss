@@ -1,4 +1,4 @@
-; Transfontor インストーラー (Inno Setup 6.3 以降)
+﻿; Transfontor インストーラー (Inno Setup 6.3 以降)
 ;
 ; ビルド手順:
 ;   1. installer\build.ps1 を実行 (publish → コンパイルまで自動)
@@ -9,8 +9,11 @@
 ; 出力: installer\Output\Transfontor-Setup-<version>.exe
 
 #define MyAppName "Transfontor"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "vor-ges"
+#define MyAppPublisher "Transfontor"
+#define MyAppExeName "Transfontor.exe"
+#define PublishDir "..\publish"
 
 [Setup]
 AppId={{901ABEEA-19A2-4050-81D9-0EA74EF2665A}
@@ -28,7 +31,7 @@ OutputBaseFilename=Transfontor-Setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\Transfontor.exe
+UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -47,17 +50,17 @@ english.AskRemoveSettings=Also remove the settings folder (%AppData%\Transfontor
 Name: "startup"; Description: "{cm:StartupTask}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\publish\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\Transfontor.exe"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppName}"; ValueData: """{app}\Transfontor.exe"""; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppName}"; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
-Filename: "{app}\Transfontor.exe"; Parameters: "--first-run"; Flags: nowait runasoriginaluser
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--first-run"; Flags: nowait runasoriginaluser
 
 [Code]
 // 常駐アプリ (ウィンドウなし) なので、上書き/削除の前に終了させる。
@@ -65,7 +68,7 @@ procedure StopApp;
 var
   ResultCode: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im Transfontor.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

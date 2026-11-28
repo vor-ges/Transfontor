@@ -63,21 +63,33 @@ Transfontorは、Windows上のテキスト入力欄で選択した文字列を�
 
 メニュー項目は選択文字列に依存せず、常に固定とする。
 
-初期搭載する変換スタイルは以下の11種類。
+搭載する変換スタイルは以下の23種類。
 
-| ID | スタイル名 | 表示形式 |
-|---|---|---|
-| monospace | Monospace | 𝙼𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎 |
-| double-struck | Double-Struck | 𝔻𝕠𝕦𝕓𝕝𝕖-𝕊𝕥𝕣𝕦𝕔𝕜 |
-| bold | Bold | 𝐁𝐨𝐥𝐝 |
-| small-capitals | Small Capitals | Sᴍᴀʟʟ Cᴀᴘɪᴛᴀʟs |
-| script | Script | 𝒮𝒸𝓇𝒾𝓅𝓉 |
-| fraktur | Fraktur | 𝔉𝔯𝔞𝔨𝔱𝔲𝔯 |
-| sans-serif-bold | Sans-Serif Bold | 𝗦𝗮𝗻𝘀-𝗦𝗲𝗿𝗶𝗳 𝗕𝗼𝗹𝗱 |
-| sans-serif-bold-italic | Sans-Serif Bold Italic | 𝙎𝙖𝙣𝙨-𝙎𝙚𝙧𝙞𝙛 𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘 |
-| sans-serif-italic | Sans-Serif Italic | 𝘚𝘢𝘯𝘴-𝘚𝘦𝘳𝘪𝘧 𝘐𝘵𝘢𝘭𝘪𝘤 |
-| italic | Italic | 𝐼𝑡𝑎𝑙𝑖𝑐 |
-| bold-script | Bold Script | 𝓑𝓸𝓵𝓭 𝓢𝓬𝓻𝓲𝓹𝓽 |
+| グループ | ID | スタイル名 | 表示形式 |
+|---|---|---|---|
+| Serif | bold | Bold | 𝐁𝐨𝐥𝐝 |
+| Serif | italic | Italic | 𝐼𝑡𝑎𝑙𝑖𝑐 |
+| Serif | bold-italic | Bold Italic | 𝑩𝒐𝒍𝒅 𝑰𝒕𝒂𝒍𝒊𝒄 |
+| Sans-Serif | sans-serif | Regular | 𝖲𝖺𝗇𝗌-𝖲𝖾𝗋𝗂𝖿 |
+| Sans-Serif | sans-serif-bold | Bold | 𝗦𝗮𝗻𝘀-𝗦𝗲𝗿𝗶𝗳 𝗕𝗼𝗹𝗱 |
+| Sans-Serif | sans-serif-italic | Italic | 𝘚𝘢𝘯𝘴-𝘚𝘦𝘳𝘪𝘧 𝘐𝘵𝘢𝘭𝘪𝘤 |
+| Sans-Serif | sans-serif-bold-italic | Bold Italic | 𝙎𝙖𝙣𝙨-𝙎𝙚𝙧𝙞𝙛 𝘽𝙤𝙡𝙙 𝙄𝙩𝙖𝙡𝙞𝙘 |
+| Script | script | Regular | 𝒮𝒸𝓇𝒾𝓅𝓉 |
+| Script | bold-script | Bold | 𝓑𝓸𝓵𝓭 𝓢𝓬𝓻𝓲𝓹𝓽 |
+| Script | chancery | Chancery | 𝒞𝒽𝒶𝓃𝒸ℯ𝓇𝓎 (大文字に U+FE00 を付与) |
+| Fraktur | fraktur | Regular | 𝔉𝔯𝔞𝔨𝔱𝔲𝔯 |
+| Fraktur | bold-fraktur | Bold | 𝕭𝖔𝖑𝖉 𝕱𝖗𝖆𝖐𝖙𝖚𝖗 |
+| (直接) | monospace | Monospace | 𝙼𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎 |
+| (直接) | double-struck | Double-Struck | 𝔻𝕠𝕦𝕓𝕝𝕖-𝕊𝕥𝕣𝕦𝕔𝕜 |
+| Circled | circled | Regular | Ⓒⓘⓡⓒⓛⓔⓓ |
+| Circled | negative-circled | Negative | 🅒🅘🅡🅒🅛🅔🅓 |
+| Squared | squared | Regular | 🄻🄰🅃🄸🄽 |
+| Squared | negative-squared | Negative | 🅻🅰🆃🅸🅽 |
+| (直接) | parenthesized | Parenthesized | ⒧⒜⒯⒤⒩ |
+| (直接) | small-capitals | Small Capitals | Sᴍᴀʟʟ Cᴀᴘɪᴛᴀʟs |
+| (直接) | fullwidth | Fullwidth | Ｆｕｌｌｗｉｄｔｈ |
+| Super/Sub | superscript | Superscript | ᴬᴮᶜᵈ |
+| Super/Sub | subscript | Subscript | ₐₑₒₓ |
 
 ※表示形式は実装時にUnicodeの対応状況を確認する。
 

@@ -75,7 +75,7 @@ public sealed class MainForm : Form
             {
                 BeginInvoke(() =>
                 {
-                    if (_menu.Visible && !_menu.Bounds.Contains(point))
+                    if (_menu.Visible && !IsInsideMenu(point))
                     {
                         _menu.Close();
                     }
@@ -101,6 +101,11 @@ public sealed class MainForm : Form
         // 初回表示で遅くならないよう、メニューのウィンドウ作成とフォント測定を済ませておく。
         _ = _menu.Handle;
         _ = _menu.PreferredSize;
+        foreach (var parent in _menu.Items.OfType<ToolStripMenuItem>().Where(item => item.HasDropDownItems))
+        {
+            _ = parent.DropDown.Handle;
+            _ = parent.DropDown.PreferredSize;
+        }
 
         _hook.Start();
 
@@ -145,17 +150,45 @@ public sealed class MainForm : Form
     {
         // メニュー項目は固定なので、起動時に一度だけ作って使い回す。
         var menu = new ContextMenuStrip { Font = new Font("Segoe UI Symbol", 11f) };
-        foreach (var font in _fontManager.Fonts)
+        foreach (var group in _fontManager.Groups)
         {
-            var item = new ToolStripMenuItem(_converter.Convert(font.Name, font.Id));
-            var fontId = font.Id;
-            item.Click += async (_, _) => await ConvertSelectionAsync(fontId);
-            menu.Items.Add(item);
+            if (!group.HasSubMenu)
+            {
+                menu.Items.Add(CreateFontItem(group.Preview));
+                continue;
+            }
+
+            // グループ名は見本スタイルで表示し、その下にボールド/イタリックなどを並べる。
+            var parent = new ToolStripMenuItem(_converter.Convert(group.Name, group.Preview.Id))
+            {
+                // カーソルの左側にメニューを出すので、サブメニューも左へ開いてカーソル付近を避ける。
+                DropDownDirection = ToolStripDropDownDirection.Left
+            };
+            parent.DropDown.Font = menu.Font;
+            foreach (var font in group.Fonts)
+            {
+                parent.DropDownItems.Add(CreateFontItem(font));
+            }
+            menu.Items.Add(parent);
         }
         menu.Opened += (_, _) => _menuVisible = true;
         menu.Closed += (_, _) => _menuVisible = false;
         return menu;
     }
+
+    private ToolStripMenuItem CreateFontItem(FontDefinition font)
+    {
+        var item = new ToolStripMenuItem(_converter.Convert(font.Name, font.Id));
+        var fontId = font.Id;
+        item.Click += async (_, _) => await ConvertSelectionAsync(fontId);
+        return item;
+    }
+
+    /// <summary>メイン/サブメニューのいずれかの上か (サブメニューは別ウィンドウなので個別に見る)。</summary>
+    private bool IsInsideMenu(Point point) =>
+        _menu.Bounds.Contains(point)
+        || _menu.Items.OfType<ToolStripMenuItem>()
+            .Any(item => item.DropDown.Visible && item.DropDown.Bounds.Contains(point));
 
     private void BuildTriggerMenu()
     {
