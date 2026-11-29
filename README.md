@@ -102,12 +102,13 @@ You can change the mouse shortcut from Activation Method in the system tray menu
 
 The five available combinations are:
 
-Shortcut| Mouse Action
-Alt + Right Click| Right Click
-Ctrl + Alt + Right Click| Right Click
-Ctrl + Shift + Right Click| Right Click
-Alt + Middle Click| Middle Click
-Ctrl + Middle Click| Middle Click
+| Shortcut | Mouse Action |
+| --- | --- |
+| Alt + Right Click | Right Click |
+| Ctrl + Alt + Right Click | Right Click |
+| Ctrl + Shift + Right Click | Right Click |
+| Alt + Middle Click | Middle Click |
+| Ctrl + Middle Click | Middle Click |
 
 ## System Tray Menu
 
