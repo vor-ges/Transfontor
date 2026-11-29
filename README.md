@@ -1,24 +1,149 @@
 # Transfontor
 
-Windows 10 / 11 向けの、選択した文字列を Unicode 数学記号スタイルへ変換する常駐型デスクトップアプリケーションです。
+A resident desktop application for Windows 10 / 11 that converts selected text into Unicode characters, including Mathematical Alphanumeric Symbols.
 
-## 動作
+[日本語](README.ja.md)
 
-1. 対象のテキストを選択します。
-2. Alt キーを押しながら右クリックします(トレイの「起動方法」で Ctrl+Alt+右クリック、Alt+中クリックなどへ変更可。Ctrl+Alt+F でも呼び出せます)。
-3. 表示された「Transfontor」メニューからスタイルを選択します。
-4. メニュー項目を選んだ時点で選択範囲をコピーし、変換後の Unicode 文字列に置き換えます。
+## Overview
 
-## ビルド
+Transfontor is a tool that allows you to easily convert selected text into Unicode characters in text input fields across various applications.
 
-```powershell
-dotnet restore Transfontor.slnx
-dotnet build Transfontor.slnx
-dotnet test Transfontor.slnx --no-build
+Simply select the text you want to convert, open the Transfontor menu using a mouse shortcut, and choose a conversion style to replace the selected text.
+
+Transfontor runs in the Windows system tray, allowing you to access it whenever you need it.
+
+## Features
+
+- Unicode Text Conversion — Converts selected text into Unicode characters, including Mathematical Alphanumeric Symbols.
+- 23 Conversion Styles — Supports styles such as Bold, Italic, Script, Fraktur, Monospace, Double-Struck, Circled, Squared, Fullwidth, Superscript, and Subscript.
+- Customizable Activation Shortcuts — Choose from five mouse combinations to open the conversion menu.
+- Keyboard Shortcut — Press "Ctrl + Alt + F" to display the menu at the current cursor position.
+- Clipboard Preservation — Temporarily saves the clipboard contents before conversion and restores them afterward whenever possible.
+- System Tray Operation — Runs in the background without displaying a regular application window.
+- Enable / Disable Toggle — Temporarily enables or disables activation through the configured shortcut.
+
+## Conversion Styles
+
+The available conversion styles are organized into the following groups.
+
+| Group | Styles |
+| --- | --- |
+| Serif | Bold, Italic, Bold Italic |
+Sans-Serif | Regular, Bold, Italic, Bold Italic
+| Script | Regular, Bold, Chancery |
+| Fraktur | Regular, Bold |
+| Monospace | Monospace |
+| Double-Struck | Double-Struck |
+| Circled | Regular, Negative |
+| Squared | Regular, Negative |
+| Other | Parenthesized, Small Capitals, Fullwidth |
+| Super/Sub | Superscript, Subscript |
+
+The characters supported by each style vary. Characters without a corresponding Unicode character are left unchanged.
+
+## Requirements
+
+- Windows 10 / 11
+- .NET 10
+
+## Installation
+
+Download and run the latest exe file provided in the [GitHub Release](https://github.com/vor-ges/Transfontor/releases).
+
+After launch, Transfontor will reside in the Windows system tray.
+
+## Usage
+
+### 1. Select Text
+
+Select the text you want to convert in any text input field.
+
+### 2. Open the Transfontor Menu
+
+With the text selected, activate Transfontor using your configured shortcut.
+
+The default shortcut is:
+
+```
+Alt + Right Click
 ```
 
-実行:
+You can also use the following keyboard shortcut:
 
-```powershell
-dotnet run --project src\Transfontor\Transfontor.csproj
 ```
+Ctrl + Alt + F
+```
+
+When using the keyboard shortcut, the menu appears at the current mouse cursor position.
+
+### 3. Choose a Conversion Style
+
+Select the desired style from the Transfontor menu.
+
+Related styles are grouped into submenus. Each menu item is displayed using its corresponding Unicode style.
+
+### 4. Replace the Selected Text
+
+Once you select a conversion style, Transfontor performs the following steps:
+
+1. Saves the current clipboard contents.
+2. Copies the selected text.
+3. Converts the copied text into the selected Unicode style.
+4. Pastes the converted text over the original selection.
+5. Restores the previous clipboard contents whenever possible.
+
+The text is not copied when the conversion menu is opened. The process only begins after you select a conversion style.
+
+## Activation Shortcuts
+
+By default, the menu is opened using "Alt + Right Click".
+
+You can change the mouse shortcut from Activation Method in the system tray menu.
+
+The five available combinations are:
+
+Shortcut| Mouse Action
+Alt + Right Click| Right Click
+Ctrl + Alt + Right Click| Right Click
+Ctrl + Shift + Right Click| Right Click
+Alt + Middle Click| Middle Click
+Ctrl + Middle Click| Middle Click
+
+## System Tray Menu
+
+Right-click the Transfontor icon in the Windows system tray to access the following options:
+
+- Enable / Disable — Enables or disables activation through the configured shortcut.
+- Activation Method — Changes the mouse shortcut used to open the conversion menu.
+- Settings — Opens the settings window. In the initial version, there are no configurable options available in this window.
+- About — Displays version information.
+- Exit — Closes Transfontor.
+
+## Notes
+
+- Transfontor does not change the font itself. Instead, it replaces characters with other Unicode characters.
+- The appearance of converted text depends on the Unicode support of the application and fonts used to display it.
+- Not all characters are supported by every style. Characters that cannot be converted are preserved unchanged.
+- Text selection and replacement depend on the behavior of the target application. Compatibility with every application is not guaranteed.
+- Copy and paste operations may not work correctly in custom text fields, in-game input fields, protected fields, and similar environments.
+- Clipboard contents are restored whenever possible, but some formats may not be recoverable.
+- Activation shortcuts use low-level Windows input hooks. Behavior may vary depending on the environment and application.
+
+## Development
+
+- Language: C#
+- Framework: .NET 10
+- UI: Windows Forms
+- Target OS: Windows 10 / 11
+- Testing: xUnit
+
+The solution includes the main application and a test project for validating the Unicode conversion engine and conversion style definitions.
+
+## Version
+
+`0.1.0`
+
+## Author
+
+- [vor-ges](https://github.com/vor-ges)
+- [nur-ieren](https://github.com/nur-ieren)
