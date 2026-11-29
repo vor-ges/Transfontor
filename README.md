@@ -148,3 +148,14 @@ The solution includes the main application and a test project for validating the
 
 - [vor-ges](https://github.com/vor-ges)
 - [nur-ieren](https://github.com/nur-ieren)
+
+## Copyright
+
+Copyright © 2026 vor_ges and nur_ieren.
+
+All rights reserved.
+
+No part of this project, including its source code, design, text, images, or other content, may be reproduced, modified, distributed, or used without prior written permission from the copyright holders.
+
+This project is not licensed for reuse.
+
