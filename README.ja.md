@@ -147,3 +147,14 @@ WindowsのシステムトレイにあるTransfontorアイコンを右クリッ�
 
 - [vor-ges](https://github.com/vor-ges)
 - [nur-ieren](https://github.com/nur-ieren)
+
+## 著作権
+
+Copyright © 2026 vor_ges and nur_ieren.
+
+All rights reserved.
+
+本プロジェクトに含まれるソースコード、デザイン、文章、画像、その他すべてのコンテンツについて、著作権者の事前の書面による許可なく、複製・改変・配布・利用することを禁止します。
+
+本プロジェクトは再利用を許諾するライセンスの下では公開されていません。
+
