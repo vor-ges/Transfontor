@@ -21,6 +21,7 @@ Transfontor runs in the Windows system tray, allowing you to access it whenever 
 - Clipboard Preservation — Temporarily saves the clipboard contents before conversion and restores them afterward whenever possible.
 - System Tray Operation — Runs in the background without displaying a regular application window.
 - Enable / Disable Toggle — Temporarily enables or disables activation through the configured shortcut.
+- Multilingual Interface — Supports English, Japanese, German, Korean, Simplified Chinese, Traditional Chinese, and Turkish.
 
 ## Conversion Styles
 
