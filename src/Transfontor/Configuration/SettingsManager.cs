@@ -5,6 +5,9 @@ namespace Transfontor.Configuration;
 public sealed class AppSettings
 {
     public string TriggerId { get; set; } = "alt-right";
+
+    /// <summary>表示言語のコード。null なら OS の表示言語に合わせる。</summary>
+    public string? Language { get; set; }
 }
 
 public sealed class SettingsManager

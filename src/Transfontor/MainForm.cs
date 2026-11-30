@@ -3,6 +3,7 @@ using Transfontor.Clipboard;
 using Transfontor.Configuration;
 using Transfontor.Core;
 using Transfontor.Input;
+using Transfontor.Localization;
 
 namespace Transfontor;
 
@@ -31,7 +32,11 @@ public sealed class MainForm : Form
     private readonly NotifyIcon _trayIcon;
     private readonly ContextMenuStrip _trayMenu = new();
     private readonly ToolStripMenuItem _enabledItem;
-    private readonly ToolStripMenuItem _triggerMenu = new("起動方法");
+    private readonly ToolStripMenuItem _triggerMenu = new();
+    private readonly ToolStripMenuItem _hotkeyItem = new() { Enabled = false };
+    private ToolStripItem? _settingsItem;
+    private ToolStripItem? _aboutItem;
+    private ToolStripItem? _exitItem;
     private readonly ContextMenuStrip _menu;
     private volatile bool _menuVisible;
     private bool _enabled = true;
@@ -43,19 +48,22 @@ public sealed class MainForm : Form
         _showWelcome = showWelcome;
         ShowInTaskbar = false;
         _settings = _settingsManager.Load();
+        Localizer.SetLanguage(_settings.Language); // 未設定なら OS の表示言語
         _hook.Trigger = TriggerDefinition.Find(_settings.TriggerId);
 
         _menu = BuildFontMenu();
 
-        _enabledItem = new ToolStripMenuItem("有効", null, (_, _) => ToggleEnabled()) { Checked = true };
+        _enabledItem = new ToolStripMenuItem(string.Empty, null, (_, _) => ToggleEnabled()) { Checked = true };
         BuildTriggerMenu();
         _trayMenu.Items.Add(_enabledItem);
         _trayMenu.Items.Add(_triggerMenu);
-        _trayMenu.Items.Add("設定", null, (_, _) => ShowSettings());
-        _trayMenu.Items.Add("バージョン情報", null, (_, _) =>
-            MessageBox.Show("Transfontor 0.1.0", "バージョン情報"));
+        _settingsItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowSettings());
+        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) =>
+            MessageBox.Show("Transfontor 0.2.0", Localizer.Get("tray.about")));
         _trayMenu.Items.Add("-");
-        _trayMenu.Items.Add("終了", null, (_, _) => Close());
+        _exitItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => Close());
+        ApplyLanguage();
+        Localizer.LanguageChanged += ApplyLanguage;
 
         _trayIcon = new NotifyIcon
         {
@@ -115,7 +123,7 @@ public sealed class MainForm : Form
             _trayIcon.ShowBalloonTip(
                 4000,
                 "Transfontor",
-                $"タスクトレイに常駐しました。{_hook.Trigger.Label} または Ctrl + Alt + F でメニューを表示します。",
+                Localizer.Format("balloon.running", _hook.Trigger.Label),
                 ToolTipIcon.Info);
         }
 
@@ -203,7 +211,7 @@ public sealed class MainForm : Form
             _triggerMenu.DropDownItems.Add(item);
         }
         _triggerMenu.DropDownItems.Add("-");
-        _triggerMenu.DropDownItems.Add(new ToolStripMenuItem("ホットキー: Ctrl + Alt + F (常時有効)") { Enabled = false });
+        _triggerMenu.DropDownItems.Add(_hotkeyItem);
     }
 
     private void SelectTrigger(TriggerDefinition trigger)
@@ -217,17 +225,35 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>言語を切り替えたときに、トレイメニューの文字をすべて更新する。</summary>
+    private void ApplyLanguage()
+    {
+        _enabledItem.Text = Localizer.Get(_enabled ? "tray.enabled" : "tray.disabled");
+        _triggerMenu.Text = Localizer.Get("tray.trigger");
+        _hotkeyItem.Text = Localizer.Get("tray.hotkey");
+        foreach (var item in _triggerMenu.DropDownItems.OfType<ToolStripMenuItem>())
+        {
+            if (item.Tag is TriggerDefinition trigger)
+            {
+                item.Text = trigger.Label;
+            }
+        }
+        if (_settingsItem is not null) _settingsItem.Text = Localizer.Get("tray.settings");
+        if (_aboutItem is not null) _aboutItem.Text = Localizer.Get("tray.about");
+        if (_exitItem is not null) _exitItem.Text = Localizer.Get("tray.exit");
+    }
+
     private void ToggleEnabled()
     {
         _enabled = !_enabled;
         _hook.Enabled = _enabled;
         _enabledItem.Checked = _enabled;
-        _enabledItem.Text = _enabled ? "有効" : "無効";
+        _enabledItem.Text = Localizer.Get(_enabled ? "tray.enabled" : "tray.disabled");
     }
 
     private void ShowSettings()
     {
-        using var settings = new UI.SettingsForm();
+        using var settings = new UI.SettingsForm(_settings, () => _settingsManager.Save(_settings));
         settings.ShowDialog(this);
     }
 

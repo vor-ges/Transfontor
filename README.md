@@ -142,7 +142,7 @@ The solution includes the main application and a test project for validating the
 
 ## Version
 
-`0.1.0`
+`0.2.0`
 
 ## Author
 

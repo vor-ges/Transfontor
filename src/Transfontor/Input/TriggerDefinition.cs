@@ -1,3 +1,5 @@
+using Transfontor.Localization;
+
 namespace Transfontor.Input;
 
 [Flags]
@@ -10,16 +12,19 @@ public enum Modifier
 }
 
 /// <summary>メニューを呼び出すマウス操作の定義。</summary>
-public sealed record TriggerDefinition(string Id, string Label, Modifier Modifiers, MouseButtons Button)
+public sealed record TriggerDefinition(string Id, Modifier Modifiers, MouseButtons Button)
 {
     public static IReadOnlyList<TriggerDefinition> All { get; } =
     [
-        new("alt-right", "Alt + 右クリック", Modifier.Alt, MouseButtons.Right),
-        new("ctrl-alt-right", "Ctrl + Alt + 右クリック", Modifier.Ctrl | Modifier.Alt, MouseButtons.Right),
-        new("ctrl-shift-right", "Ctrl + Shift + 右クリック", Modifier.Ctrl | Modifier.Shift, MouseButtons.Right),
-        new("alt-middle", "Alt + 中クリック", Modifier.Alt, MouseButtons.Middle),
-        new("ctrl-middle", "Ctrl + 中クリック", Modifier.Ctrl, MouseButtons.Middle)
+        new("alt-right", Modifier.Alt, MouseButtons.Right),
+        new("ctrl-alt-right", Modifier.Ctrl | Modifier.Alt, MouseButtons.Right),
+        new("ctrl-shift-right", Modifier.Ctrl | Modifier.Shift, MouseButtons.Right),
+        new("alt-middle", Modifier.Alt, MouseButtons.Middle),
+        new("ctrl-middle", Modifier.Ctrl, MouseButtons.Middle)
     ];
+
+    /// <summary>現在の表示言語での名前。</summary>
+    public string Label => Localizer.Get($"trigger.{Id}");
 
     public static TriggerDefinition Default => All[0];
 

@@ -2,14 +2,14 @@
 ;
 ; ビルド手順:
 ;   1. installer\build.ps1 を実行 (publish → コンパイルまで自動)
-;   または手動で
+;   または手動で powershell -ExecutionPolicy Bypass -File .\installer\build.ps1
 ;   1. dotnet publish src\Transfontor\Transfontor.csproj -c Release -r win-x64 --self-contained true -o publish
 ;   2. ISCC.exe installer\Transfontor.iss
 ;
 ; 出力: installer\Output\Transfontor-Setup-<version>.exe
 
 #define MyAppName "Transfontor"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "vor-ges"
 #define MyAppPublisher "Transfontor"
 #define MyAppExeName "Transfontor.exe"
