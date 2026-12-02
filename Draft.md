@@ -1,6 +1,6 @@
 # Transfontor 仕様書
 
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** Draft  
 **Platform:** Windows 10 / 11  
 **Language:** C#  

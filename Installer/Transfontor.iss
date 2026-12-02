@@ -9,7 +9,7 @@
 ; 出力: installer\Output\Transfontor-Setup-<version>.exe
 
 #define MyAppName "Transfontor"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.3.0"
 #define MyAppPublisher "vor-ges"
 #define MyAppPublisher "Transfontor"
 #define MyAppExeName "Transfontor.exe"
@@ -35,6 +35,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+SetupIconFile=..\src\Transfontor\Assets\Transfontor.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

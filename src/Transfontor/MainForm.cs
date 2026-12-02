@@ -59,7 +59,7 @@ public sealed class MainForm : Form
         _trayMenu.Items.Add(_triggerMenu);
         _settingsItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowSettings());
         _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) =>
-            MessageBox.Show("Transfontor 0.2.0", Localizer.Get("tray.about")));
+            MessageBox.Show("Transfontor 0.3.0", Localizer.Get("tray.about")));
         _trayMenu.Items.Add("-");
         _exitItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => Close());
         ApplyLanguage();
@@ -67,7 +67,7 @@ public sealed class MainForm : Form
 
         _trayIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadTrayIcon(),
             Text = "Transfontor",
             Visible = true,
             ContextMenuStrip = _trayMenu
@@ -90,6 +90,16 @@ public sealed class MainForm : Form
                 });
             }
         };
+    }
+
+    private static Icon LoadTrayIcon()
+    {
+        using var stream = typeof(MainForm).Assembly
+            .GetManifestResourceStream("Transfontor.ico");
+
+        return stream is null
+            ? SystemIcons.Application
+            : new Icon(stream, SystemInformation.SmallIconSize);
     }
 
     // フォームは表示せず、ハンドルだけ作ってフックを開始する。
