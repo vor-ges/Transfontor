@@ -35,13 +35,11 @@ public sealed class MainForm : Form
     private readonly ToolStripMenuItem _triggerMenu = new();
     private readonly ToolStripMenuItem _hotkeyItem = new() { Enabled = false };
     private ToolStripItem? _settingsItem;
-    private ToolStripItem? _aboutItem;
     private ToolStripItem? _exitItem;
     private readonly ContextMenuStrip _menu;
     private volatile bool _menuVisible;
     private bool _enabled = true;
     private bool _isProcessing;
-    private bool _aboutOpen;
     private readonly bool _showWelcome;
 
     public MainForm(bool showWelcome = false)
@@ -59,7 +57,6 @@ public sealed class MainForm : Form
         _trayMenu.Items.Add(_enabledItem);
         _trayMenu.Items.Add(_triggerMenu);
         _settingsItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowSettings());
-        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowAbout());
         _trayMenu.Items.Add("-");
         _exitItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => Close());
         ApplyLanguage();
@@ -249,7 +246,6 @@ public sealed class MainForm : Form
             }
         }
         if (_settingsItem is not null) _settingsItem.Text = Localizer.Get("tray.settings");
-        if (_aboutItem is not null) _aboutItem.Text = Localizer.Get("tray.about");
         if (_exitItem is not null) _exitItem.Text = Localizer.Get("tray.exit");
     }
 
@@ -265,25 +261,6 @@ public sealed class MainForm : Form
     {
         using var settings = new UI.SettingsForm(_settings, () => _settingsManager.Save(_settings));
         settings.ShowDialog(this);
-    }
-
-    private void ShowAbout()
-    {
-        if (_aboutOpen)
-        {
-            return;
-        }
-
-        _aboutOpen = true;
-        try
-        {
-            using var about = new UI.AboutForm();
-            about.ShowDialog(this);
-        }
-        finally
-        {
-            _aboutOpen = false;
-        }
     }
 
     /// <summary>選択文字列の取得はここでは行わない。メニューを即座に出す。</summary>

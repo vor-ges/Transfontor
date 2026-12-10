@@ -1,23 +1,27 @@
 ﻿; Transfontor インストーラー (Inno Setup 6.3 以降)
 ;
 ; ビルド手順:
-;   1. installer\build.ps1 を実行 (publish → コンパイルまで自動)
-;   または手動で powershell -ExecutionPolicy Bypass -File .\installer\build.ps1
+;   リポジトリ直下の build.bat を実行する (テスト → publish → コンパイルまで自動)
+;   手動の場合:
 ;   1. dotnet publish src\Transfontor\Transfontor.csproj -c Release -r win-x64 --self-contained true -o publish
 ;   2. ISCC.exe installer\Transfontor.iss
 ;
 ; 出力: installer\Output\Transfontor-Setup-<version>.exe
+; バージョンは csproj の <Version> が正本。build.bat 経由では /DMyAppVersion で渡される
 
 #define MyAppName "Transfontor"
+#ifndef MyAppVersion
+#define MyAppVersion "0.4.2"
+#endif
 #define MyAppPublisher "vor-ges"
+#define MyAppPublisher "Transfontor"
 #define MyAppExeName "Transfontor.exe"
-#define PublishDir "..\publish"
 
-; バージョンは publish した exe (= csproj の <Version>) から読み取る。ここには書かない。
-; 更新確認 (バージョン情報画面) も同じ値と GitHub のリリースタグを比べる。
-; ※ csproj の <Version> は 0.3.0 のように 3 桁で書くこと。
-#define MyAppVersionFull GetVersionNumbersString(AddBackslash(SourcePath) + PublishDir + "\" + MyAppExeName)
-#define MyAppVersion Copy(MyAppVersionFull, 1, RPos(".", MyAppVersionFull) - 1)
+; exe が無い publish でインストーラーを作らないためのコンパイル時チェック
+#if !FileExists("..\publish\Transfontor.exe")
+#error publish\Transfontor.exe not found. Run build.bat first.
+#endif
+#define PublishDir "..\publish"
 
 [Setup]
 AppId={{901ABEEA-19A2-4050-81D9-0EA74EF2665A}
@@ -30,12 +34,6 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-
-; 起動中のまま上書きしようとした場合は、「以下のアプリケーションがセットアップに必要な
-; ファイルを使用しています」の画面で終了を促し、終了後にインストールを進める。
-; (アプリ内の「ダウンロードしてインストール」から起動した場合も同じ。)
-CloseApplications=yes
-RestartApplications=no
 OutputDir=output
 OutputBaseFilename=Transfontor-Setup-{#MyAppVersion}
 Compression=lzma2
@@ -74,7 +72,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--first-run"; Flags: nowait runasoriginaluser
 
 [Code]
-// 常駐アプリ (ウィンドウなし) なので、削除の前に終了させる。
+// 常駐アプリ (ウィンドウなし) なので、上書き/削除の前に終了させる。
 procedure StopApp;
 var
   ResultCode: Integer;
@@ -82,8 +80,11 @@ begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// インストール時は強制終了しない。CloseApplications=yes により、使用中ならセットアップ画面で
-// 終了を促してくれる。StopApp はアンインストール時だけ使う。
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopApp;
+  Result := '';
+end;
 
 function InitializeUninstall: Boolean;
 begin

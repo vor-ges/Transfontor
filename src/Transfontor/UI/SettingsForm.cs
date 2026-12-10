@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Transfontor.Configuration;
+using Transfontor.Core;
 using Transfontor.Localization;
 
 namespace Transfontor.UI;
@@ -19,13 +21,41 @@ public sealed class SettingsForm : Form
         Dock = DockStyle.Fill,
         DisplayMember = nameof(Language.NativeName)
     };
+    private readonly Label _appNameLabel = new()
+    {
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        Font = new Font(SystemFonts.DefaultFont, FontStyle.Bold),
+        Text = "Transfontor"
+    };
+    private readonly Label _versionLabel = new()
+    {
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        Margin = new Padding(0, 0, 12, 0)
+    };
+    private readonly Label _versionValueLabel = new()
+    {
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        Text = UpdateChecker.CurrentVersionText
+    };
+    private readonly Button _checkUpdateButton = new()
+    {
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        FlatStyle = FlatStyle.Flat,
+        MinimumSize = new Size(88, 30)
+    };
     private readonly Button _closeButton = new()
     {
         AutoSize = true,
         DialogResult = DialogResult.OK,
         Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+        FlatStyle = FlatStyle.Flat,
         MinimumSize = new Size(88, 30)
     };
+    private readonly CancellationTokenSource _updateCheckCancellation = new();
 
     public SettingsForm(AppSettings settings, Action save)
     {
@@ -37,7 +67,7 @@ public sealed class SettingsForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(400, 140);
+        ClientSize = new Size(400, 260);
         AcceptButton = _closeButton;
         CancelButton = _closeButton;
 
@@ -46,15 +76,24 @@ public sealed class SettingsForm : Form
             Dock = DockStyle.Fill,
             Padding = new Padding(16),
             ColumnCount = 2,
-            RowCount = 2
+            RowCount = 5
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(_languageLabel, 0, 0);
         layout.Controls.Add(_languageBox, 1, 0);
-        layout.Controls.Add(_closeButton, 0, 1);
+        // About は設定欄に合流する: アプリ名、バージョン、アップデート確認ボタン
+        layout.Controls.Add(_appNameLabel, 0, 1);
+        layout.SetColumnSpan(_appNameLabel, 2);
+        layout.Controls.Add(_versionLabel, 0, 2);
+        layout.Controls.Add(_versionValueLabel, 1, 2);
+        layout.Controls.Add(_checkUpdateButton, 1, 3);
+        layout.Controls.Add(_closeButton, 0, 4);
         layout.SetColumnSpan(_closeButton, 2);
         Controls.Add(layout);
 
@@ -63,8 +102,14 @@ public sealed class SettingsForm : Form
         _languageBox.SelectedItem = Localizer.Languages.First(language => language.Code == Localizer.Current);
         _languageBox.SelectedIndexChanged += OnLanguageSelected;
 
+        _checkUpdateButton.Click += async (_, _) => await CheckForUpdatesAsync();
+
         Localizer.LanguageChanged += ApplyLanguage;
-        FormClosed += (_, _) => Localizer.LanguageChanged -= ApplyLanguage;
+        FormClosed += (_, _) =>
+        {
+            Localizer.LanguageChanged -= ApplyLanguage;
+            _updateCheckCancellation.Cancel();
+        };
         ApplyLanguage();
     }
 
@@ -84,6 +129,75 @@ public sealed class SettingsForm : Form
     {
         Text = Localizer.Get("settings.title");
         _languageLabel.Text = Localizer.Get("settings.language");
+        _versionLabel.Text = Localizer.Get("settings.version");
+        if (_checkUpdateButton.Enabled)
+            _checkUpdateButton.Text = Localizer.Get("settings.checkUpdate");
         _closeButton.Text = Localizer.Get("settings.close");
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        _checkUpdateButton.Enabled = false;
+        _checkUpdateButton.Text = Localizer.Get("settings.checking");
+        try
+        {
+            var result = await UpdateChecker.CheckAsync(_updateCheckCancellation.Token);
+            if (IsDisposed)
+                return;
+
+            switch (result.Status)
+            {
+                case UpdateCheckStatus.UpdateAvailable:
+                    var answer = MessageBox.Show(
+                        this,
+                        Localizer.Format("update.available", result.LatestVersion, UpdateChecker.CurrentVersionText),
+                        Text,
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information);
+                    if (answer == DialogResult.Yes)
+                        OpenDownloadPage(result.DownloadUrl);
+                    break;
+                case UpdateCheckStatus.UpToDate:
+                    MessageBox.Show(
+                        this,
+                        Localizer.Format("update.upToDate", UpdateChecker.CurrentVersionText),
+                        Text,
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    break;
+                default:
+                    MessageBox.Show(
+                        this,
+                        Localizer.Get("update.failed"),
+                        Text,
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    break;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // フォームを閉じた場合は何も表示しない
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                _checkUpdateButton.Enabled = true;
+                _checkUpdateButton.Text = Localizer.Get("settings.checkUpdate");
+            }
+        }
+    }
+
+    private static void OpenDownloadPage(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // ブラウザを開けない場合は何もしない（Release ページは README から辿れる）
+        }
     }
 }
