@@ -23,7 +23,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + Right-click",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + Right-click",
             ["trigger.alt-middle"] = "Alt + Middle-click",
-            ["trigger.ctrl-middle"] = "Ctrl + Middle-click"
+            ["trigger.ctrl-middle"] = "Ctrl + Middle-click",
+            ["about.version"] = "Version {0}",
+            ["about.check"] = "Check for updates",
+            ["about.checking"] = "Checking for updates…",
+            ["about.latest"] = "You're up to date (version {0}).",
+            ["about.available"] = "A new version is available: {0}",
+            ["about.failed"] = "Couldn't check for updates. Check your internet connection and try again.",
+            ["about.download"] = "Download and install",
+            ["about.downloading"] = "Downloading… {0}%",
+            ["about.downloadFailed"] = "The download failed or the file could not be verified. Try again, or get it from the release page.",
+            ["about.openPage"] = "Open release page",
+            ["about.installerStarted"] = "The installer has started. Follow its instructions: it will ask you to close Transfontor, then continue."
         },
         ["ja"] = new Dictionary<string, string>
         {
@@ -42,7 +53,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 右クリック",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 右クリック",
             ["trigger.alt-middle"] = "Alt + 中クリック",
-            ["trigger.ctrl-middle"] = "Ctrl + 中クリック"
+            ["trigger.ctrl-middle"] = "Ctrl + 中クリック",
+            ["about.version"] = "バージョン {0}",
+            ["about.check"] = "更新を確認",
+            ["about.checking"] = "更新を確認しています…",
+            ["about.latest"] = "最新バージョンです (バージョン {0})。",
+            ["about.available"] = "新しいバージョンがあります: {0}",
+            ["about.failed"] = "更新を確認できませんでした。インターネット接続を確認して、もう一度お試しください。",
+            ["about.download"] = "ダウンロードしてインストール",
+            ["about.downloading"] = "ダウンロード中… {0}%",
+            ["about.downloadFailed"] = "ダウンロードに失敗したか、ファイルを検証できませんでした。もう一度お試しいただくか、リリースページから入手してください。",
+            ["about.openPage"] = "リリースページを開く",
+            ["about.installerStarted"] = "インストーラーを起動しました。画面の案内に従ってください。Transfontor の終了を促され、その後インストールが進みます。"
         },
         ["de"] = new Dictionary<string, string>
         {
@@ -61,7 +83,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Strg + Alt + Rechtsklick",
             ["trigger.ctrl-shift-right"] = "Strg + Umschalt + Rechtsklick",
             ["trigger.alt-middle"] = "Alt + Mittelklick",
-            ["trigger.ctrl-middle"] = "Strg + Mittelklick"
+            ["trigger.ctrl-middle"] = "Strg + Mittelklick",
+            ["about.version"] = "Version {0}",
+            ["about.check"] = "Nach Updates suchen",
+            ["about.checking"] = "Es wird nach Updates gesucht …",
+            ["about.latest"] = "Sie verwenden die aktuelle Version ({0}).",
+            ["about.available"] = "Eine neue Version ist verfügbar: {0}",
+            ["about.failed"] = "Die Suche nach Updates ist fehlgeschlagen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+            ["about.download"] = "Herunterladen und installieren",
+            ["about.downloading"] = "Wird heruntergeladen … {0} %",
+            ["about.downloadFailed"] = "Der Download ist fehlgeschlagen oder die Datei konnte nicht überprüft werden. Versuchen Sie es erneut oder laden Sie sie von der Release-Seite herunter.",
+            ["about.openPage"] = "Release-Seite öffnen",
+            ["about.installerStarted"] = "Das Installationsprogramm wurde gestartet. Folgen Sie den Anweisungen: Sie werden aufgefordert, Transfontor zu schließen, danach wird die Installation fortgesetzt."
         },
         ["ko"] = new Dictionary<string, string>
         {
@@ -80,7 +113,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 오른쪽 클릭",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 오른쪽 클릭",
             ["trigger.alt-middle"] = "Alt + 가운데 클릭",
-            ["trigger.ctrl-middle"] = "Ctrl + 가운데 클릭"
+            ["trigger.ctrl-middle"] = "Ctrl + 가운데 클릭",
+            ["about.version"] = "버전 {0}",
+            ["about.check"] = "업데이트 확인",
+            ["about.checking"] = "업데이트를 확인하는 중…",
+            ["about.latest"] = "최신 버전입니다 (버전 {0}).",
+            ["about.available"] = "새 버전이 있습니다: {0}",
+            ["about.failed"] = "업데이트를 확인하지 못했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
+            ["about.download"] = "다운로드 및 설치",
+            ["about.downloading"] = "다운로드 중… {0}%",
+            ["about.downloadFailed"] = "다운로드에 실패했거나 파일을 확인할 수 없습니다. 다시 시도하거나 릴리스 페이지에서 받아 주세요.",
+            ["about.openPage"] = "릴리스 페이지 열기",
+            ["about.installerStarted"] = "설치 프로그램을 시작했습니다. 안내에 따라 Transfontor를 종료하면 설치가 계속됩니다."
         },
         ["zh-Hans"] = new Dictionary<string, string>
         {
@@ -99,7 +143,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 右键单击",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 右键单击",
             ["trigger.alt-middle"] = "Alt + 中键单击",
-            ["trigger.ctrl-middle"] = "Ctrl + 中键单击"
+            ["trigger.ctrl-middle"] = "Ctrl + 中键单击",
+            ["about.version"] = "版本 {0}",
+            ["about.check"] = "检查更新",
+            ["about.checking"] = "正在检查更新…",
+            ["about.latest"] = "已是最新版本（版本 {0}）。",
+            ["about.available"] = "有新版本可用：{0}",
+            ["about.failed"] = "无法检查更新。请检查网络连接后重试。",
+            ["about.download"] = "下载并安装",
+            ["about.downloading"] = "正在下载… {0}%",
+            ["about.downloadFailed"] = "下载失败，或无法验证文件。请重试，或从发布页面获取。",
+            ["about.openPage"] = "打开发布页面",
+            ["about.installerStarted"] = "安装程序已启动。请按提示操作：它会提示您关闭 Transfontor，然后继续安装。"
         },
         ["zh-Hant"] = new Dictionary<string, string>
         {
@@ -118,7 +173,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 按右鍵",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 按右鍵",
             ["trigger.alt-middle"] = "Alt + 按中鍵",
-            ["trigger.ctrl-middle"] = "Ctrl + 按中鍵"
+            ["trigger.ctrl-middle"] = "Ctrl + 按中鍵",
+            ["about.version"] = "版本 {0}",
+            ["about.check"] = "檢查更新",
+            ["about.checking"] = "正在檢查更新…",
+            ["about.latest"] = "已是最新版本（版本 {0}）。",
+            ["about.available"] = "有新版本可用：{0}",
+            ["about.failed"] = "無法檢查更新。請確認網路連線後再試一次。",
+            ["about.download"] = "下載並安裝",
+            ["about.downloading"] = "正在下載… {0}%",
+            ["about.downloadFailed"] = "下載失敗，或無法驗證檔案。請再試一次，或從發行頁面取得。",
+            ["about.openPage"] = "開啟發行頁面",
+            ["about.installerStarted"] = "安裝程式已啟動。請依照提示操作：它會提示您關閉 Transfontor，然後繼續安裝。"
         },
         ["tr"] = new Dictionary<string, string>
         {
@@ -137,7 +203,18 @@ public static class Strings
             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + Sağ tık",
             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + Sağ tık",
             ["trigger.alt-middle"] = "Alt + Orta tık",
-            ["trigger.ctrl-middle"] = "Ctrl + Orta tık"
+            ["trigger.ctrl-middle"] = "Ctrl + Orta tık",
+            ["about.version"] = "Sürüm {0}",
+            ["about.check"] = "Güncellemeleri denetle",
+            ["about.checking"] = "Güncellemeler denetleniyor…",
+            ["about.latest"] = "En güncel sürümü kullanıyorsunuz (sürüm {0}).",
+            ["about.available"] = "Yeni bir sürüm var: {0}",
+            ["about.failed"] = "Güncellemeler denetlenemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+            ["about.download"] = "İndir ve yükle",
+            ["about.downloading"] = "İndiriliyor… %{0}",
+            ["about.downloadFailed"] = "İndirme başarısız oldu veya dosya doğrulanamadı. Yeniden deneyin ya da sürüm sayfasından edinin.",
+            ["about.openPage"] = "Sürüm sayfasını aç",
+            ["about.installerStarted"] = "Yükleyici başlatıldı. Yönergeleri izleyin: Transfontor'u kapatmanız istenecek, ardından yükleme devam edecek."
         }
     };
 }

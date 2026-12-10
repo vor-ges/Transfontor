@@ -1,0 +1,1014 @@
+diff --git a/Draft.md b/Draft.md
+index ccd6806..9f0cebd 100644
+--- a/Draft.md
++++ b/Draft.md
+@@ -175,6 +175,10 @@ Transfontorはタスクトレイに常駐する。
+   - 選択は即座にトレイメニューと設定画面へ反映し、`settings.json` の `Language` に保存する。
+   - 翻訳対象はトレイメニュー・設定画面・通知。フォントメニューの名前（Bold など）は変換結果そのものなので翻訳しない。
+ - 起動方法の選択（トレイメニュー）
++- バージョン情報画面での更新確認
++  - GitHub の最新リリースのタグと、実行中のバージョン（csproj の `Version`）を比較する。
++  - 新しいバージョンがあれば、リリースの `Transfontor*.exe`（`Setup` を含むものを優先）をダウンロードして起動できる。ダイジェスト（SHA-256）が付いていれば検証する。
++  - インストーラーは、起動中の Transfontor を検出すると終了を促し、終了後にインストールを進める（`CloseApplications=yes`）。
+ 
+ ### 7.2 将来実装する設定
+ 
+diff --git a/Installer/Transfontor.iss b/Installer/Transfontor.iss
+index 257c9e2..8df74bc 100644
+--- a/Installer/Transfontor.iss
++++ b/Installer/Transfontor.iss
+@@ -9,12 +9,16 @@
+ ; 出力: installer\Output\Transfontor-Setup-<version>.exe
+ 
+ #define MyAppName "Transfontor"
+-#define MyAppVersion "0.3.0"
+ #define MyAppPublisher "vor-ges"
+-#define MyAppPublisher "Transfontor"
+ #define MyAppExeName "Transfontor.exe"
+ #define PublishDir "..\publish"
+ 
++; バージョンは publish した exe (= csproj の <Version>) から読み取る。ここには書かない。
++; 更新確認 (バージョン情報画面) も同じ値と GitHub のリリースタグを比べる。
++; ※ csproj の <Version> は 0.3.0 のように 3 桁で書くこと。
++#define MyAppVersionFull GetVersionNumbersString(AddBackslash(SourcePath) + PublishDir + "\" + MyAppExeName)
++#define MyAppVersion Copy(MyAppVersionFull, 1, RPos(".", MyAppVersionFull) - 1)
++
+ [Setup]
+ AppId={{901ABEEA-19A2-4050-81D9-0EA74EF2665A}
+ AppName={#MyAppName}
+@@ -26,6 +30,12 @@ DefaultGroupName={#MyAppName}
+ DisableProgramGroupPage=yes
+ PrivilegesRequired=lowest
+ PrivilegesRequiredOverridesAllowed=dialog
++
++; 起動中のまま上書きしようとした場合は、「以下のアプリケーションがセットアップに必要な
++; ファイルを使用しています」の画面で終了を促し、終了後にインストールを進める。
++; (アプリ内の「ダウンロードしてインストール」から起動した場合も同じ。)
++CloseApplications=yes
++RestartApplications=no
+ OutputDir=output
+ OutputBaseFilename=Transfontor-Setup-{#MyAppVersion}
+ Compression=lzma2
+@@ -64,7 +74,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType:
+ Filename: "{app}\{#MyAppExeName}"; Parameters: "--first-run"; Flags: nowait runasoriginaluser
+ 
+ [Code]
+-// 常駐アプリ (ウィンドウなし) なので、上書き/削除の前に終了させる。
++// 常駐アプリ (ウィンドウなし) なので、削除の前に終了させる。
+ procedure StopApp;
+ var
+   ResultCode: Integer;
+@@ -72,11 +82,8 @@ begin
+   Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+ end;
+ 
+-function PrepareToInstall(var NeedsRestart: Boolean): String;
+-begin
+-  StopApp;
+-  Result := '';
+-end;
++// インストール時は強制終了しない。CloseApplications=yes により、使用中ならセットアップ画面で
++// 終了を促してくれる。StopApp はアンインストール時だけ使う。
+ 
+ function InitializeUninstall: Boolean;
+ begin
+diff --git a/README.ja.md b/README.ja.md
+index 0eef264..77403fb 100644
+--- a/README.ja.md
++++ b/README.ja.md
+@@ -118,7 +118,7 @@ WindowsのシステムトレイにあるTransfontorアイコンを右クリッ
+ - 有効 / 無効 (Enable / Disable) — 設定したショートカットによる起動の有効・無効を切り替えます。
+ - 起動方法 (Activation Method) — 変換メニューを開くためのマウスショートカットを変更します。
+ - 設定 (Settings) — 設定ウィンドウを開きます。初期バージョンでは、このウィンドウ内で変更可能なオプションはありません。
+-- バージョン情報 (About) — バージョン情報を表示します。
++- バージョン情報 (About) — バージョンを表示し、GitHub の最新リリースを確認します。新しいバージョンがあれば、この画面からインストーラーをダウンロードして起動できます。インストーラーが Transfontor の終了を促し、終了後に更新を進めます。
+ - 終了 (Exit) — Transfontorを終了します。
+ 
+ ## 注意事項
+diff --git a/README.md b/README.md
+index aa45139..e5d01e2 100644
+--- a/README.md
++++ b/README.md
+@@ -118,7 +118,7 @@ Right-click the Transfontor icon in the Windows system tray to access the follow
+ - Enable / Disable — Enables or disables activation through the configured shortcut.
+ - Activation Method — Changes the mouse shortcut used to open the conversion menu.
+ - Settings — Opens the settings window. In the initial version, there are no configurable options available in this window.
+-- About — Displays version information.
++- About — Displays the version and checks GitHub for a newer release. If one is available, you can download and run its installer from this window; the installer asks you to close Transfontor, then continues the update.
+ - Exit — Closes Transfontor.
+ 
+ ## Notes
+diff --git a/src/Transfontor.Tests/UpdateCheckerTests.cs b/src/Transfontor.Tests/UpdateCheckerTests.cs
+new file mode 100644
+index 0000000..56e871f
+--- /dev/null
++++ b/src/Transfontor.Tests/UpdateCheckerTests.cs
+@@ -0,0 +1,96 @@
++using Transfontor.Updates;
++
++namespace Transfontor.Tests;
++
++public class UpdateCheckerTests
++{
++    private const string Sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
++
++    private static string Release(string tag, string assets, string htmlUrl = "https://github.com/vor-ges/Transfontor/releases/tag/v0.4.0") =>
++        $$"""{"tag_name":"{{tag}}","html_url":"{{htmlUrl}}","assets":[{{assets}}]}""";
++
++    private static string Asset(string name, string? digest = null, string repo = "vor-ges/Transfontor") =>
++        $$"""{"name":"{{name}}","browser_download_url":"https://github.com/{{repo}}/releases/download/v0.4.0/{{name}}"{{(digest is null ? "" : $",\"digest\":\"{digest}\"")}}}""";
++
++    [Fact]
++    public void ParsesVersionPageAndInstaller()
++    {
++        var info = UpdateChecker.ParseRelease(Release("v0.4.0", Asset("Transfontor-Setup-0.4.0.exe", $"sha256:{Sha}")));
++
++        Assert.Equal(new Version(0, 4, 0, 0), info.Version);
++        Assert.Equal("0.4.0", info.VersionText);
++        Assert.Equal("https://github.com/vor-ges/Transfontor/releases/tag/v0.4.0", info.PageUrl);
++        Assert.Equal("Transfontor-Setup-0.4.0.exe", info.InstallerName);
++        Assert.EndsWith("/Transfontor-Setup-0.4.0.exe", info.InstallerUrl);
++        Assert.Equal(Sha, info.InstallerSha256);
++    }
++
++    [Fact]
++    public void PrefersSetupOverOtherExecutables()
++    {
++        var assets = Asset("Transfontor.exe") + "," + Asset("Transfontor-Setup-0.4.0.exe");
++        var info = UpdateChecker.ParseRelease(Release("v0.4.0", assets));
++        Assert.Equal("Transfontor-Setup-0.4.0.exe", info.InstallerName);
++    }
++
++    [Fact]
++    public void IgnoresAssetsThatAreNotInstallers()
++    {
++        var assets = Asset("notes.txt") + "," + Asset("Other-Setup.exe") + "," + Asset("Transfontor.zip");
++        var info = UpdateChecker.ParseRelease(Release("v0.4.0", assets));
++        Assert.Null(info.InstallerUrl);
++        Assert.Null(info.InstallerName);
++    }
++
++    [Fact]
++    public void IgnoresAssetsHostedInAnotherRepository()
++    {
++        var info = UpdateChecker.ParseRelease(Release("v0.4.0", Asset("Transfontor-Setup-0.4.0.exe", repo: "someone/else")));
++        Assert.Null(info.InstallerUrl);
++    }
++
++    [Fact]
++    public void MissingOrMalformedDigestMeansNoVerification()
++    {
++        Assert.Null(UpdateChecker.ParseRelease(Release("v0.4.0", Asset("Transfontor-Setup-0.4.0.exe"))).InstallerSha256);
++        Assert.Null(UpdateChecker.ParseRelease(Release("v0.4.0", Asset("Transfontor-Setup-0.4.0.exe", "sha256:xyz"))).InstallerSha256);
++        Assert.Null(UpdateChecker.ParseRelease(Release("v0.4.0", Asset("Transfontor-Setup-0.4.0.exe", $"md5:{Sha}"))).InstallerSha256);
++    }
++
++    [Fact]
++    public void UnexpectedReleasePageFallsBackToReleasesList()
++    {
++        var info = UpdateChecker.ParseRelease(Release("v0.4.0", "", "https://evil.example/download"));
++        Assert.Equal("https://github.com/vor-ges/Transfontor/releases", info.PageUrl);
++    }
++
++    [Fact]
++    public void UnrecognizedTagThrows()
++    {
++        Assert.Throws<FormatException>(() => UpdateChecker.ParseRelease(Release("latest", "")));
++    }
++
++    [Theory]
++    [InlineData("v0.4.0", "0.4.0.0")]
++    [InlineData("0.4.0", "0.4.0.0")]
++    [InlineData("V1.2.3.4", "1.2.3.4")]
++    [InlineData("v0.4.0-beta.1", "0.4.0.0")]
++    [InlineData("v0.4.0+abc", "0.4.0.0")]
++    [InlineData("v1.2", "1.2.0.0")]
++    public void ParsesVersionTags(string tag, string expected)
++    {
++        Assert.Equal(Version.Parse(expected), UpdateChecker.ParseVersion(tag));
++    }
++
++    [Theory]
++    [InlineData("0.4.0", "0.3.0", true)]
++    [InlineData("0.3.1", "0.3.0", true)]
++    [InlineData("1.0", "0.9.9", true)]
++    [InlineData("0.3.0", "0.3.0", false)]
++    [InlineData("0.3.0", "0.3.0.0", false)]
++    [InlineData("0.2.9", "0.3.0", false)]
++    public void ComparesVersions(string latest, string current, bool expected)
++    {
++        Assert.Equal(expected, UpdateChecker.IsNewer(Version.Parse(latest), Version.Parse(current)));
++    }
++}
+diff --git a/src/Transfontor/AppInfo.cs b/src/Transfontor/AppInfo.cs
+new file mode 100644
+index 0000000..84b2172
+--- /dev/null
++++ b/src/Transfontor/AppInfo.cs
+@@ -0,0 +1,14 @@
++namespace Transfontor;
++
++public static class AppInfo
++{
++    /// <summary>配布元の GitHub リポジトリ ("owner/repo")。更新確認はここの最新リリースを見る。</summary>
++    public const string Repository = "vor-ges/Transfontor";
++
++    /// <summary>csproj の &lt;Version&gt; から埋め込まれたバージョン。表示・比較の基準はここだけ。</summary>
++    public static Version Version { get; } =
++        typeof(AppInfo).Assembly.GetName().Version ?? new Version(0, 0, 0, 0);
++
++    /// <summary>"0.3.0" 形式。</summary>
++    public static string VersionText => $"{Version.Major}.{Version.Minor}.{Math.Max(Version.Build, 0)}";
++}
+diff --git a/src/Transfontor/Input/MouseHook.cs b/src/Transfontor/Input/MouseHook.cs
+deleted file mode 100644
+index 9921f0e..0000000
+--- a/src/Transfontor/Input/MouseHook.cs
++++ /dev/null
+@@ -1,119 +0,0 @@
+-using System.ComponentModel;
+-using System.Runtime.InteropServices;
+-
+-namespace Transfontor.Input;
+-
+-public sealed class MouseHook : IDisposable
+-{
+-    private const int WH_MOUSE_LL = 14;
+-    private const int WM_LBUTTONDOWN = 0x0201;
+-    private const int WM_RBUTTONDOWN = 0x0204;
+-    private const int WM_RBUTTONUP = 0x0205;
+-    private const int WM_MBUTTONDOWN = 0x0207;
+-    private const int VK_MENU = 0x12;
+-    private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
+-
+-    [StructLayout(LayoutKind.Sequential)]
+-    private struct MSLLHOOKSTRUCT
+-    {
+-        public int X;
+-        public int Y;
+-        public uint MouseData;
+-        public uint Flags;
+-        public uint Time;
+-        public nint ExtraInfo;
+-    }
+-
+-    [DllImport("user32.dll", SetLastError = true)]
+-    private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelMouseProc lpfn, nint hMod, uint dwThreadId);
+-
+-    [DllImport("user32.dll", SetLastError = true)]
+-    [return: MarshalAs(UnmanagedType.Bool)]
+-    private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+-
+-    [DllImport("user32.dll")]
+-    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+-
+-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+-    private static extern nint GetModuleHandle(string? name);
+-
+-    [DllImport("user32.dll")]
+-    private static extern short GetAsyncKeyState(int key);
+-
+-    private readonly LowLevelMouseProc _proc;
+-    private IntPtr _handle;
+-    private bool _swallowRightUp;
+-
+-    /// <summary>false の間は Alt+右クリックも通常どおりアプリへ渡す。</summary>
+-    public bool Enabled { get; set; } = true;
+-
+-    public event EventHandler<MouseEventArgs>? AltRightClick;
+-
+-    /// <summary>Alt+右クリック以外のボタン押下 (メニュー外クリックで閉じる用途)。</summary>
+-    public event EventHandler<Point>? ButtonDown;
+-
+-    public MouseHook()
+-    {
+-        _proc = HookCallback;
+-    }
+-
+-    public void Start()
+-    {
+-        if (_handle != IntPtr.Zero)
+-        {
+-            return;
+-        }
+-
+-        _handle = SetWindowsHookEx(WH_MOUSE_LL, _proc, GetModuleHandle(null), 0);
+-        if (_handle == IntPtr.Zero)
+-        {
+-            throw new Win32Exception(Marshal.GetLastWin32Error());
+-        }
+-    }
+-
+-    public void Dispose()
+-    {
+-        if (_handle != IntPtr.Zero)
+-        {
+-            UnhookWindowsHookEx(_handle);
+-            _handle = IntPtr.Zero;
+-        }
+-        GC.SuppressFinalize(this);
+-    }
+-
+-    private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+-    {
+-        if (nCode >= 0)
+-        {
+-            var message = (int)wParam;
+-            switch (message)
+-            {
+-                case WM_RBUTTONDOWN:
+-                {
+-                    var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+-                    if (Enabled && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+-                    {
+-                        // DOWN を握りつぶしたら、対になる UP も握りつぶす。
+-                        _swallowRightUp = true;
+-                        AltRightClick?.Invoke(this, new MouseEventArgs(MouseButtons.Right, 1, info.X, info.Y, 0));
+-                        return (IntPtr)1;
+-                    }
+-                    ButtonDown?.Invoke(this, new Point(info.X, info.Y));
+-                    break;
+-                }
+-                case WM_RBUTTONUP when _swallowRightUp:
+-                    _swallowRightUp = false;
+-                    return (IntPtr)1;
+-                case WM_LBUTTONDOWN:
+-                case WM_MBUTTONDOWN:
+-                {
+-                    var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+-                    ButtonDown?.Invoke(this, new Point(info.X, info.Y));
+-                    break;
+-                }
+-            }
+-        }
+-
+-        return CallNextHookEx(_handle, nCode, wParam, lParam);
+-    }
+-}
+diff --git a/src/Transfontor/Localization/Strings.cs b/src/Transfontor/Localization/Strings.cs
+index 026192a..f221e75 100644
+--- a/src/Transfontor/Localization/Strings.cs
++++ b/src/Transfontor/Localization/Strings.cs
+@@ -23,7 +23,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + Right-click",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + Right-click",
+             ["trigger.alt-middle"] = "Alt + Middle-click",
+-            ["trigger.ctrl-middle"] = "Ctrl + Middle-click"
++            ["trigger.ctrl-middle"] = "Ctrl + Middle-click",
++            ["about.version"] = "Version {0}",
++            ["about.check"] = "Check for updates",
++            ["about.checking"] = "Checking for updates…",
++            ["about.latest"] = "You're up to date (version {0}).",
++            ["about.available"] = "A new version is available: {0}",
++            ["about.failed"] = "Couldn't check for updates. Check your internet connection and try again.",
++            ["about.download"] = "Download and install",
++            ["about.downloading"] = "Downloading… {0}%",
++            ["about.downloadFailed"] = "The download failed or the file could not be verified. Try again, or get it from the release page.",
++            ["about.openPage"] = "Open release page",
++            ["about.installerStarted"] = "The installer has started. Follow its instructions: it will ask you to close Transfontor, then continue."
+         },
+         ["ja"] = new Dictionary<string, string>
+         {
+@@ -42,7 +53,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 右クリック",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 右クリック",
+             ["trigger.alt-middle"] = "Alt + 中クリック",
+-            ["trigger.ctrl-middle"] = "Ctrl + 中クリック"
++            ["trigger.ctrl-middle"] = "Ctrl + 中クリック",
++            ["about.version"] = "バージョン {0}",
++            ["about.check"] = "更新を確認",
++            ["about.checking"] = "更新を確認しています…",
++            ["about.latest"] = "最新バージョンです (バージョン {0})。",
++            ["about.available"] = "新しいバージョンがあります: {0}",
++            ["about.failed"] = "更新を確認できませんでした。インターネット接続を確認して、もう一度お試しください。",
++            ["about.download"] = "ダウンロードしてインストール",
++            ["about.downloading"] = "ダウンロード中… {0}%",
++            ["about.downloadFailed"] = "ダウンロードに失敗したか、ファイルを検証できませんでした。もう一度お試しいただくか、リリースページから入手してください。",
++            ["about.openPage"] = "リリースページを開く",
++            ["about.installerStarted"] = "インストーラーを起動しました。画面の案内に従ってください。Transfontor の終了を促され、その後インストールが進みます。"
+         },
+         ["de"] = new Dictionary<string, string>
+         {
+@@ -61,7 +83,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Strg + Alt + Rechtsklick",
+             ["trigger.ctrl-shift-right"] = "Strg + Umschalt + Rechtsklick",
+             ["trigger.alt-middle"] = "Alt + Mittelklick",
+-            ["trigger.ctrl-middle"] = "Strg + Mittelklick"
++            ["trigger.ctrl-middle"] = "Strg + Mittelklick",
++            ["about.version"] = "Version {0}",
++            ["about.check"] = "Nach Updates suchen",
++            ["about.checking"] = "Es wird nach Updates gesucht …",
++            ["about.latest"] = "Sie verwenden die aktuelle Version ({0}).",
++            ["about.available"] = "Eine neue Version ist verfügbar: {0}",
++            ["about.failed"] = "Die Suche nach Updates ist fehlgeschlagen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
++            ["about.download"] = "Herunterladen und installieren",
++            ["about.downloading"] = "Wird heruntergeladen … {0} %",
++            ["about.downloadFailed"] = "Der Download ist fehlgeschlagen oder die Datei konnte nicht überprüft werden. Versuchen Sie es erneut oder laden Sie sie von der Release-Seite herunter.",
++            ["about.openPage"] = "Release-Seite öffnen",
++            ["about.installerStarted"] = "Das Installationsprogramm wurde gestartet. Folgen Sie den Anweisungen: Sie werden aufgefordert, Transfontor zu schließen, danach wird die Installation fortgesetzt."
+         },
+         ["ko"] = new Dictionary<string, string>
+         {
+@@ -80,7 +113,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 오른쪽 클릭",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 오른쪽 클릭",
+             ["trigger.alt-middle"] = "Alt + 가운데 클릭",
+-            ["trigger.ctrl-middle"] = "Ctrl + 가운데 클릭"
++            ["trigger.ctrl-middle"] = "Ctrl + 가운데 클릭",
++            ["about.version"] = "버전 {0}",
++            ["about.check"] = "업데이트 확인",
++            ["about.checking"] = "업데이트를 확인하는 중…",
++            ["about.latest"] = "최신 버전입니다 (버전 {0}).",
++            ["about.available"] = "새 버전이 있습니다: {0}",
++            ["about.failed"] = "업데이트를 확인하지 못했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
++            ["about.download"] = "다운로드 및 설치",
++            ["about.downloading"] = "다운로드 중… {0}%",
++            ["about.downloadFailed"] = "다운로드에 실패했거나 파일을 확인할 수 없습니다. 다시 시도하거나 릴리스 페이지에서 받아 주세요.",
++            ["about.openPage"] = "릴리스 페이지 열기",
++            ["about.installerStarted"] = "설치 프로그램을 시작했습니다. 안내에 따라 Transfontor를 종료하면 설치가 계속됩니다."
+         },
+         ["zh-Hans"] = new Dictionary<string, string>
+         {
+@@ -99,7 +143,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 右键单击",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 右键单击",
+             ["trigger.alt-middle"] = "Alt + 中键单击",
+-            ["trigger.ctrl-middle"] = "Ctrl + 中键单击"
++            ["trigger.ctrl-middle"] = "Ctrl + 中键单击",
++            ["about.version"] = "版本 {0}",
++            ["about.check"] = "检查更新",
++            ["about.checking"] = "正在检查更新…",
++            ["about.latest"] = "已是最新版本（版本 {0}）。",
++            ["about.available"] = "有新版本可用：{0}",
++            ["about.failed"] = "无法检查更新。请检查网络连接后重试。",
++            ["about.download"] = "下载并安装",
++            ["about.downloading"] = "正在下载… {0}%",
++            ["about.downloadFailed"] = "下载失败，或无法验证文件。请重试，或从发布页面获取。",
++            ["about.openPage"] = "打开发布页面",
++            ["about.installerStarted"] = "安装程序已启动。请按提示操作：它会提示您关闭 Transfontor，然后继续安装。"
+         },
+         ["zh-Hant"] = new Dictionary<string, string>
+         {
+@@ -118,7 +173,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + 按右鍵",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + 按右鍵",
+             ["trigger.alt-middle"] = "Alt + 按中鍵",
+-            ["trigger.ctrl-middle"] = "Ctrl + 按中鍵"
++            ["trigger.ctrl-middle"] = "Ctrl + 按中鍵",
++            ["about.version"] = "版本 {0}",
++            ["about.check"] = "檢查更新",
++            ["about.checking"] = "正在檢查更新…",
++            ["about.latest"] = "已是最新版本（版本 {0}）。",
++            ["about.available"] = "有新版本可用：{0}",
++            ["about.failed"] = "無法檢查更新。請確認網路連線後再試一次。",
++            ["about.download"] = "下載並安裝",
++            ["about.downloading"] = "正在下載… {0}%",
++            ["about.downloadFailed"] = "下載失敗，或無法驗證檔案。請再試一次，或從發行頁面取得。",
++            ["about.openPage"] = "開啟發行頁面",
++            ["about.installerStarted"] = "安裝程式已啟動。請依照提示操作：它會提示您關閉 Transfontor，然後繼續安裝。"
+         },
+         ["tr"] = new Dictionary<string, string>
+         {
+@@ -137,7 +203,18 @@ public static class Strings
+             ["trigger.ctrl-alt-right"] = "Ctrl + Alt + Sağ tık",
+             ["trigger.ctrl-shift-right"] = "Ctrl + Shift + Sağ tık",
+             ["trigger.alt-middle"] = "Alt + Orta tık",
+-            ["trigger.ctrl-middle"] = "Ctrl + Orta tık"
++            ["trigger.ctrl-middle"] = "Ctrl + Orta tık",
++            ["about.version"] = "Sürüm {0}",
++            ["about.check"] = "Güncellemeleri denetle",
++            ["about.checking"] = "Güncellemeler denetleniyor…",
++            ["about.latest"] = "En güncel sürümü kullanıyorsunuz (sürüm {0}).",
++            ["about.available"] = "Yeni bir sürüm var: {0}",
++            ["about.failed"] = "Güncellemeler denetlenemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
++            ["about.download"] = "İndir ve yükle",
++            ["about.downloading"] = "İndiriliyor… %{0}",
++            ["about.downloadFailed"] = "İndirme başarısız oldu veya dosya doğrulanamadı. Yeniden deneyin ya da sürüm sayfasından edinin.",
++            ["about.openPage"] = "Sürüm sayfasını aç",
++            ["about.installerStarted"] = "Yükleyici başlatıldı. Yönergeleri izleyin: Transfontor'u kapatmanız istenecek, ardından yükleme devam edecek."
+         }
+     };
+ }
+diff --git a/src/Transfontor/MainForm.cs b/src/Transfontor/MainForm.cs
+index 4701e33..3bd0696 100644
+--- a/src/Transfontor/MainForm.cs
++++ b/src/Transfontor/MainForm.cs
+@@ -41,6 +41,7 @@ public sealed class MainForm : Form
+     private volatile bool _menuVisible;
+     private bool _enabled = true;
+     private bool _isProcessing;
++    private bool _aboutOpen;
+     private readonly bool _showWelcome;
+ 
+     public MainForm(bool showWelcome = false)
+@@ -58,8 +59,7 @@ public sealed class MainForm : Form
+         _trayMenu.Items.Add(_enabledItem);
+         _trayMenu.Items.Add(_triggerMenu);
+         _settingsItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowSettings());
+-        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) =>
+-            MessageBox.Show("Transfontor 0.3.0", Localizer.Get("tray.about")));
++        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowAbout());
+         _trayMenu.Items.Add("-");
+         _exitItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => Close());
+         ApplyLanguage();
+@@ -267,6 +267,25 @@ public sealed class MainForm : Form
+         settings.ShowDialog(this);
+     }
+ 
++    private void ShowAbout()
++    {
++        if (_aboutOpen)
++        {
++            return;
++        }
++
++        _aboutOpen = true;
++        try
++        {
++            using var about = new UI.AboutForm();
++            about.ShowDialog(this);
++        }
++        finally
++        {
++            _aboutOpen = false;
++        }
++    }
++
+     /// <summary>選択文字列の取得はここでは行わない。メニューを即座に出す。</summary>
+     private void ShowMenuAt(Point cursor)
+     {
+diff --git a/src/Transfontor/UI/AboutForm.cs b/src/Transfontor/UI/AboutForm.cs
+new file mode 100644
+index 0000000..92d490b
+--- /dev/null
++++ b/src/Transfontor/UI/AboutForm.cs
+@@ -0,0 +1,255 @@
++using System.ComponentModel;
++using System.Diagnostics;
++using Transfontor.Localization;
++using Transfontor.Updates;
++
++namespace Transfontor.UI;
++
++/// <summary>バージョン情報。最新バージョンの確認と、インストーラーのダウンロード・起動ができる。</summary>
++public sealed class AboutForm : Form
++{
++    private const int ErrorCancelledByUser = 1223; // UAC でキャンセルされた
++
++    private readonly Label _titleLabel = new() { AutoSize = true, Text = "Transfontor", Margin = new Padding(0, 0, 0, 4) };
++    private readonly Label _versionLabel = new() { AutoSize = true, Margin = new Padding(0, 0, 0, 12) };
++    private readonly Label _statusLabel = new()
++    {
++        AutoSize = true,
++        MaximumSize = new Size(380, 0),
++        Margin = new Padding(0, 0, 0, 8)
++    };
++    private readonly ProgressBar _progress = new() { Width = 380, Height = 14, Visible = false, Margin = new Padding(0, 0, 0, 8) };
++    private readonly Button _checkButton = NewButton();
++    private readonly Button _downloadButton = NewButton();
++    private readonly Button _pageButton = NewButton();
++    private readonly Button _closeButton = NewButton();
++    private readonly CancellationTokenSource _cancellation = new();
++    private UpdateInfo? _update;
++    private Func<string>? _status;
++    private bool _busy;
++
++    private static Button NewButton() => new()
++    {
++        AutoSize = true,
++        AutoSizeMode = AutoSizeMode.GrowAndShrink,
++        MinimumSize = new Size(96, 30),
++        Margin = new Padding(0, 0, 8, 0)
++    };
++
++    private bool Alive => !IsDisposed && !Disposing;
++
++    public AboutForm()
++    {
++        FormBorderStyle = FormBorderStyle.FixedDialog;
++        MaximizeBox = false;
++        MinimizeBox = false;
++        ShowInTaskbar = false;
++        StartPosition = FormStartPosition.CenterScreen;
++        AutoSize = true;
++        AutoSizeMode = AutoSizeMode.GrowAndShrink;
++        Padding = new Padding(20);
++
++        _titleLabel.Font = new Font(Font.FontFamily, 14f, FontStyle.Bold);
++        _closeButton.DialogResult = DialogResult.OK;
++        AcceptButton = _closeButton;
++        CancelButton = _closeButton;
++        _downloadButton.Visible = false;
++        _pageButton.Visible = false;
++
++        var buttons = new FlowLayoutPanel
++        {
++            AutoSize = true,
++            AutoSizeMode = AutoSizeMode.GrowAndShrink,
++            FlowDirection = FlowDirection.LeftToRight,
++            WrapContents = false,
++            Margin = new Padding(0)
++        };
++        buttons.Controls.AddRange([_checkButton, _downloadButton, _pageButton, _closeButton]);
++
++        var layout = new FlowLayoutPanel
++        {
++            Dock = DockStyle.Fill,
++            AutoSize = true,
++            AutoSizeMode = AutoSizeMode.GrowAndShrink,
++            FlowDirection = FlowDirection.TopDown,
++            WrapContents = false
++        };
++        layout.Controls.AddRange([_titleLabel, _versionLabel, _statusLabel, _progress, buttons]);
++        Controls.Add(layout);
++
++        _checkButton.Click += OnCheckClicked;
++        _downloadButton.Click += OnDownloadClicked;
++        _pageButton.Click += (_, _) => OpenReleasePage();
++
++        Localizer.LanguageChanged += ApplyLanguage;
++        FormClosed += (_, _) =>
++        {
++            Localizer.LanguageChanged -= ApplyLanguage;
++            _cancellation.Cancel();
++            _cancellation.Dispose();
++            _titleLabel.Font.Dispose();
++        };
++        ApplyLanguage();
++    }
++
++    private void ApplyLanguage()
++    {
++        Text = Localizer.Get("tray.about");
++        _versionLabel.Text = Localizer.Format("about.version", AppInfo.VersionText);
++        _checkButton.Text = Localizer.Get("about.check");
++        _downloadButton.Text = Localizer.Get("about.download");
++        _pageButton.Text = Localizer.Get("about.openPage");
++        _closeButton.Text = Localizer.Get("settings.close");
++        _statusLabel.Text = _status?.Invoke() ?? string.Empty;
++    }
++
++    // 言語を切り替えても表示し直せるよう、文字列ではなく「作る関数」を持つ。
++    private void SetStatus(Func<string>? status)
++    {
++        _status = status;
++        _statusLabel.Text = status?.Invoke() ?? string.Empty;
++    }
++
++    private void SetBusy(bool busy)
++    {
++        _busy = busy;
++        _checkButton.Enabled = !busy;
++        _downloadButton.Enabled = !busy;
++        _pageButton.Enabled = !busy;
++    }
++
++    private async void OnCheckClicked(object? sender, EventArgs e)
++    {
++        if (_busy)
++        {
++            return;
++        }
++
++        SetBusy(true);
++        _progress.Style = ProgressBarStyle.Marquee;
++        _progress.Visible = true;
++        SetStatus(() => Localizer.Get("about.checking"));
++        try
++        {
++            var update = await UpdateChecker.GetLatestAsync(_cancellation.Token);
++            if (!Alive)
++            {
++                return;
++            }
++
++            _update = update;
++            if (UpdateChecker.IsNewer(update.Version, AppInfo.Version))
++            {
++                var latest = update.VersionText;
++                SetStatus(() => Localizer.Format("about.available", latest));
++                _downloadButton.Visible = update.InstallerUrl is not null;
++                _pageButton.Visible = true;
++            }
++            else
++            {
++                SetStatus(() => Localizer.Format("about.latest", AppInfo.VersionText));
++                _downloadButton.Visible = false;
++                _pageButton.Visible = false;
++            }
++        }
++        catch (OperationCanceledException)
++        {
++        }
++        catch (Exception)
++        {
++            if (Alive)
++            {
++                SetStatus(() => Localizer.Get("about.failed"));
++            }
++        }
++        finally
++        {
++            if (Alive)
++            {
++                _progress.Visible = false;
++                SetBusy(false);
++            }
++        }
++    }
++
++    private async void OnDownloadClicked(object? sender, EventArgs e)
++    {
++        if (_busy || _update is not { InstallerUrl: not null } update)
++        {
++            return;
++        }
++
++        SetBusy(true);
++        _progress.Style = ProgressBarStyle.Continuous;
++        _progress.Value = 0;
++        _progress.Visible = true;
++        SetStatus(() => Localizer.Format("about.downloading", 0));
++
++        var progress = new Progress<int>(percent =>
++        {
++            if (!Alive)
++            {
++                return;
++            }
++            _progress.Value = Math.Clamp(percent, 0, 100);
++            SetStatus(() => Localizer.Format("about.downloading", percent));
++        });
++
++        try
++        {
++            var path = await UpdateChecker.DownloadInstallerAsync(update, progress, _cancellation.Token);
++            if (!Alive)
++            {
++                return;
++            }
++
++            // Transfontor は動かしたままインストーラーを起動する。
++            // インストーラーが「終了してください」と促す画面を出し、終了後にインストールが進む。
++            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
++            SetStatus(() => Localizer.Get("about.installerStarted"));
++            _downloadButton.Visible = false;
++        }
++        catch (OperationCanceledException)
++        {
++        }
++        catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelledByUser)
++        {
++            if (Alive)
++            {
++                SetStatus(null); // 管理者権限の確認をキャンセルしただけ
++            }
++        }
++        catch (Exception)
++        {
++            if (Alive)
++            {
++                SetStatus(() => Localizer.Get("about.downloadFailed"));
++            }
++        }
++        finally
++        {
++            if (Alive)
++            {
++                _progress.Visible = false;
++                SetBusy(false);
++            }
++        }
++    }
++
++    private void OpenReleasePage()
++    {
++        if (_update is null)
++        {
++            return;
++        }
++
++        try
++        {
++            Process.Start(new ProcessStartInfo(_update.PageUrl) { UseShellExecute = true })?.Dispose();
++        }
++        catch (Exception)
++        {
++            SetStatus(() => Localizer.Get("about.failed"));
++        }
++    }
++}
+diff --git a/src/Transfontor/Updates/UpdateChecker.cs b/src/Transfontor/Updates/UpdateChecker.cs
+new file mode 100644
+index 0000000..fa6a8ef
+--- /dev/null
++++ b/src/Transfontor/Updates/UpdateChecker.cs
+@@ -0,0 +1,208 @@
++using System.Net.Http.Headers;
++using System.Security.Cryptography;
++using System.Text.Json;
++using System.Text.RegularExpressions;
++
++namespace Transfontor.Updates;
++
++public sealed record UpdateInfo(
++    Version Version,
++    string PageUrl,
++    string? InstallerUrl,
++    string? InstallerName,
++    string? InstallerSha256)
++{
++    /// <summary>"0.4.0" 形式。</summary>
++    public string VersionText => $"{Version.Major}.{Version.Minor}.{Version.Build}";
++}
++
++public static partial class UpdateChecker
++{
++    private static readonly HttpClient Http = CreateClient();
++
++    // Transfontor で始まる .exe だけをインストーラー候補にする (ファイル名をそのままパスに使うため、文字種も絞る)。
++    [GeneratedRegex(@"^Transfontor[A-Za-z0-9._\-]*\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
++    private static partial Regex InstallerNamePattern();
++
++    [GeneratedRegex(@"^[0-9a-fA-F]{64}$")]
++    private static partial Regex Sha256Pattern();
++
++    private static HttpClient CreateClient()
++    {
++        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
++        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Transfontor", AppInfo.VersionText));
++        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
++        return client;
++    }
++
++    /// <summary>GitHub の最新リリース (プレリリース・下書きを除く) を取得する。</summary>
++    public static async Task<UpdateInfo> GetLatestAsync(CancellationToken cancellationToken = default)
++    {
++        var url = $"https://api.github.com/repos/{AppInfo.Repository}/releases/latest";
++        using var response = await Http.GetAsync(url, cancellationToken);
++        response.EnsureSuccessStatusCode();
++        var json = await response.Content.ReadAsStringAsync(cancellationToken);
++        return ParseRelease(json);
++    }
++
++    public static UpdateInfo ParseRelease(string json, string repository = AppInfo.Repository)
++    {
++        using var document = JsonDocument.Parse(json);
++        var root = document.RootElement;
++
++        var tag = root.GetProperty("tag_name").GetString()
++            ?? throw new InvalidDataException("tag_name is missing");
++        var version = ParseVersion(tag);
++
++        var releasesPage = $"https://github.com/{repository}/releases";
++        var page = root.TryGetProperty("html_url", out var html) ? html.GetString() : null;
++        if (page is null || !page.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
++        {
++            page = releasesPage;
++        }
++
++        // 自分のリポジトリのリリース資産だけを受け付ける。
++        var downloadPrefix = $"https://github.com/{repository}/releases/download/";
++        var candidates = new List<(string Name, string Url, string? Sha256)>();
++        if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
++        {
++            foreach (var asset in assets.EnumerateArray())
++            {
++                var name = asset.TryGetProperty("name", out var n) ? n.GetString() : null;
++                var url = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
++                if (name is null || url is null
++                    || !InstallerNamePattern().IsMatch(name)
++                    || !url.StartsWith(downloadPrefix, StringComparison.OrdinalIgnoreCase))
++                {
++                    continue;
++                }
++
++                candidates.Add((name, url, ParseDigest(asset)));
++            }
++        }
++
++        // "Setup" を含むものを優先 (単体 exe よりインストーラーを選ぶ)。
++        var ordered = candidates
++            .OrderByDescending(candidate => candidate.Name.Contains("Setup", StringComparison.OrdinalIgnoreCase))
++            .ToList();
++        if (ordered.Count == 0)
++        {
++            return new UpdateInfo(version, page, null, null, null);
++        }
++
++        var best = ordered[0];
++        return new UpdateInfo(version, page, best.Url, best.Name, best.Sha256);
++    }
++
++    /// <summary>GitHub が資産に付ける "sha256:&lt;hex&gt;" 形式のダイジェスト。無ければ null。</summary>
++    private static string? ParseDigest(JsonElement asset)
++    {
++        if (!asset.TryGetProperty("digest", out var digest) || digest.ValueKind != JsonValueKind.String)
++        {
++            return null;
++        }
++
++        var text = digest.GetString();
++        const string prefix = "sha256:";
++        if (text is null || !text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
++        {
++            return null;
++        }
++
++        var hex = text[prefix.Length..];
++        return Sha256Pattern().IsMatch(hex) ? hex : null;
++    }
++
++    /// <summary>"v0.4.0" / "0.4.0-beta.1" などのタグを Version にする。</summary>
++    public static Version ParseVersion(string tag)
++    {
++        var text = tag.Trim().TrimStart('v', 'V');
++        var end = text.IndexOfAny(['-', '+']);
++        if (end >= 0)
++        {
++            text = text[..end];
++        }
++
++        if (!Version.TryParse(text, out var version))
++        {
++            throw new FormatException($"Unrecognized version tag: {tag}");
++        }
++        return Normalize(version);
++    }
++
++    public static bool IsNewer(Version latest, Version current) =>
++        Normalize(latest) > Normalize(current);
++
++    // 0.3.0 と 0.3.0.0 を同じ版として比較するため、未指定の桁を 0 にそろえる。
++    private static Version Normalize(Version version) =>
++        new(version.Major, version.Minor, Math.Max(version.Build, 0), Math.Max(version.Revision, 0));
++
++    /// <summary>
++    /// インストーラーを一時フォルダにダウンロードし、ダイジェストがあれば SHA-256 を検証して、パスを返す。
++    /// 検証に失敗したらファイルを削除して例外を投げる。
++    /// </summary>
++    public static async Task<string> DownloadInstallerAsync(
++        UpdateInfo update, IProgress<int>? progress, CancellationToken cancellationToken)
++    {
++        if (update.InstallerUrl is null || update.InstallerName is null)
++        {
++            throw new InvalidOperationException("The release has no installer asset.");
++        }
++
++        var directory = Path.Combine(Path.GetTempPath(), "Transfontor-Update");
++        Directory.CreateDirectory(directory);
++        var path = Path.Combine(directory, update.InstallerName);
++
++        try
++        {
++            using var response = await Http.GetAsync(
++                update.InstallerUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
++            response.EnsureSuccessStatusCode();
++            var total = response.Content.Headers.ContentLength;
++
++            await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken))
++            await using (var target = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
++            {
++                var buffer = new byte[81920];
++                long received = 0;
++                var lastPercent = -1;
++                int read;
++                while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
++                {
++                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
++                    received += read;
++                    if (total is > 0)
++                    {
++                        var percent = (int)(received * 100 / total.Value);
++                        if (percent != lastPercent)
++                        {
++                            lastPercent = percent;
++                            progress?.Report(percent);
++                        }
++                    }
++                }
++            }
++
++            if (update.InstallerSha256 is not null)
++            {
++                string actual;
++                await using (var stream = File.OpenRead(path))
++                {
++                    actual = Convert.ToHexString(await SHA256.HashDataAsync(stream, cancellationToken));
++                }
++
++                if (!actual.Equals(update.InstallerSha256, StringComparison.OrdinalIgnoreCase))
++                {
++                    throw new InvalidDataException("The downloaded installer does not match its SHA-256 digest.");
++                }
++            }
++
++            return path;
++        }
++        catch
++        {
++            try { File.Delete(path); } catch { /* 後始末の失敗は無視 */ }
++            throw;
++        }
++    }
++}

@@ -41,6 +41,7 @@ public sealed class MainForm : Form
     private volatile bool _menuVisible;
     private bool _enabled = true;
     private bool _isProcessing;
+    private bool _aboutOpen;
     private readonly bool _showWelcome;
 
     public MainForm(bool showWelcome = false)
@@ -58,8 +59,7 @@ public sealed class MainForm : Form
         _trayMenu.Items.Add(_enabledItem);
         _trayMenu.Items.Add(_triggerMenu);
         _settingsItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowSettings());
-        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) =>
-            MessageBox.Show("Transfontor 0.3.0", Localizer.Get("tray.about")));
+        _aboutItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => ShowAbout());
         _trayMenu.Items.Add("-");
         _exitItem = _trayMenu.Items.Add(string.Empty, null, (_, _) => Close());
         ApplyLanguage();
@@ -265,6 +265,25 @@ public sealed class MainForm : Form
     {
         using var settings = new UI.SettingsForm(_settings, () => _settingsManager.Save(_settings));
         settings.ShowDialog(this);
+    }
+
+    private void ShowAbout()
+    {
+        if (_aboutOpen)
+        {
+            return;
+        }
+
+        _aboutOpen = true;
+        try
+        {
+            using var about = new UI.AboutForm();
+            about.ShowDialog(this);
+        }
+        finally
+        {
+            _aboutOpen = false;
+        }
     }
 
     /// <summary>選択文字列の取得はここでは行わない。メニューを即座に出す。</summary>

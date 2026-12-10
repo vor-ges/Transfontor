@@ -30,7 +30,7 @@ The available conversion styles are organized into the following groups.
 | Group | Styles |
 | --- | --- |
 | Serif | Bold, Italic, Bold Italic |
-Sans-Serif | Regular, Bold, Italic, Bold Italic
+| Sans-Serif | Regular, Bold, Italic, Bold Italic |
 | Script | Regular, Bold, Chancery |
 | Fraktur | Regular, Bold |
 | Monospace | Monospace |
@@ -118,7 +118,7 @@ Right-click the Transfontor icon in the Windows system tray to access the follow
 - Enable / Disable — Enables or disables activation through the configured shortcut.
 - Activation Method — Changes the mouse shortcut used to open the conversion menu.
 - Settings — Opens the settings window. In the initial version, there are no configurable options available in this window.
-- About — Displays version information.
+- About — Displays the version and checks GitHub for a newer release. If one is available, you can download and run its installer from this window; the installer asks you to close Transfontor, then continues the update.
 - Exit — Closes Transfontor.
 
 ## Notes
