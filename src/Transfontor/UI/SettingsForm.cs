@@ -21,30 +21,24 @@ public sealed class SettingsForm : Form
         Dock = DockStyle.Fill,
         DisplayMember = nameof(Language.NativeName)
     };
-    private readonly Label _appNameLabel = new()
-    {
-        AutoSize = true,
-        Anchor = AnchorStyles.Left,
-        Font = new Font(SystemFonts.DefaultFont, FontStyle.Bold),
-        Text = "Transfontor"
-    };
     private readonly Label _versionLabel = new()
     {
         AutoSize = true,
         Anchor = AnchorStyles.Left,
-        Margin = new Padding(0, 0, 12, 0)
+        Margin = new Padding(0, 12, 12, 0)
     };
     private readonly Label _versionValueLabel = new()
     {
         AutoSize = true,
         Anchor = AnchorStyles.Left,
+        Margin = new Padding(0, 12, 0, 0),
         Text = UpdateChecker.CurrentVersionText
     };
     private readonly Button _checkUpdateButton = new()
     {
-        AutoSize = true,
-        Anchor = AnchorStyles.Left,
+        Dock = DockStyle.Fill,
         FlatStyle = FlatStyle.Flat,
+        Margin = new Padding(0, 12, 0, 0),
         MinimumSize = new Size(88, 30)
     };
     private readonly Button _closeButton = new()
@@ -67,9 +61,11 @@ public sealed class SettingsForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(400, 260);
-        AcceptButton = _closeButton;
+        ClientSize = new Size(400, 230);
+        // AcceptButton にすると既定ボタンの枠が太く描かれるため、Esc 用の CancelButton だけにする
         CancelButton = _closeButton;
+        StylePlainButton(_checkUpdateButton);
+        StylePlainButton(_closeButton);
 
         var layout = new TableLayoutPanel
         {
@@ -83,16 +79,14 @@ public sealed class SettingsForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_languageLabel, 0, 0);
         layout.Controls.Add(_languageBox, 1, 0);
-        // About は設定欄に合流する: アプリ名、バージョン、アップデート確認ボタン
-        layout.Controls.Add(_appNameLabel, 0, 1);
-        layout.SetColumnSpan(_appNameLabel, 2);
-        layout.Controls.Add(_versionLabel, 0, 2);
-        layout.Controls.Add(_versionValueLabel, 1, 2);
-        layout.Controls.Add(_checkUpdateButton, 1, 3);
+        // 構成は VRCollapse の設定画面に寄せる: バージョン表示と確認ボタン
+        layout.Controls.Add(_versionLabel, 0, 1);
+        layout.Controls.Add(_versionValueLabel, 1, 1);
+        layout.Controls.Add(_checkUpdateButton, 1, 2);
         layout.Controls.Add(_closeButton, 0, 4);
         layout.SetColumnSpan(_closeButton, 2);
         Controls.Add(layout);
@@ -111,6 +105,18 @@ public sealed class SettingsForm : Form
             _updateCheckCancellation.Cancel();
         };
         ApplyLanguage();
+    }
+
+    // 無機質な細枠ボタン（古典的な設定ツールの見た目に寄せる）
+    private static void StylePlainButton(Button button)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.UseVisualStyleBackColor = false;
+        button.BackColor = Color.FromArgb(240, 240, 240);
+        button.FlatAppearance.BorderSize = 1;
+        button.FlatAppearance.BorderColor = Color.FromArgb(173, 173, 173);
+        button.FlatAppearance.MouseOverBackColor = Color.FromArgb(245, 245, 245);
+        button.FlatAppearance.MouseDownBackColor = Color.FromArgb(225, 225, 225);
     }
 
     private void OnLanguageSelected(object? sender, EventArgs e)

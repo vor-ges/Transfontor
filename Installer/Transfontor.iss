@@ -11,9 +11,8 @@
 
 #define MyAppName "Transfontor"
 #ifndef MyAppVersion
-#define MyAppVersion "0.4.2"
+#define MyAppVersion "0.4.3"
 #endif
-#define MyAppPublisher "vor-ges"
 #define MyAppPublisher "Transfontor"
 #define MyAppExeName "Transfontor.exe"
 
@@ -44,6 +43,8 @@ UninstallDisplayName={#MyAppName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\src\Transfontor\Assets\Transfontor.ico
+CloseApplications=yes
+RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -1,4 +1,4 @@
-using Transfontor.Updates;
+using Transfontor.Core;
 
 namespace Transfontor.Tests;
 
@@ -61,6 +61,13 @@ public class UpdateCheckerTests
     public void UnexpectedReleasePageFallsBackToReleasesList()
     {
         var info = UpdateChecker.ParseRelease(Release("v0.4.0", "", "https://evil.example/download"));
+        Assert.Equal("https://github.com/vor-ges/Transfontor/releases", info.PageUrl);
+    }
+
+    [Fact]
+    public void ReleasePageInAnotherRepositoryFallsBackToReleasesList()
+    {
+        var info = UpdateChecker.ParseRelease(Release("v0.4.0", "", "https://github.com/someone/else/releases/tag/v0.4.0"));
         Assert.Equal("https://github.com/vor-ges/Transfontor/releases", info.PageUrl);
     }
 
