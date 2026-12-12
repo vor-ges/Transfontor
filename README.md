@@ -117,7 +117,7 @@ Right-click the Transfontor icon in the Windows system tray to access the follow
 
 - Enable / Disable — Enables or disables activation through the configured shortcut.
 - Activation Method — Changes the mouse shortcut used to open the conversion menu.
-- Settings — Opens the settings window, where you can change the language. The window also shows the app name and current version, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
+- Settings — Opens the settings window, where you can change the language. The window also shows the current version, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
 - Exit — Closes Transfontor.
 
 ## Notes
@@ -142,7 +142,7 @@ The solution includes the main application and a test project for validating the
 
 ## Version
 
-`0.4.2`
+`0.4.3`
 
 To build the installer, run `build.bat` in the repository root (tests, publish, and Inno Setup compilation run automatically; the version is taken from the project file).
 
